@@ -278,7 +278,7 @@ export default async function RosterPage({
       )}
 
       {role !== 'owner' && (
-        <p className="text-sm text-muted mb-6">
+        <p className="text-sm text-page-ink-muted mb-6">
           📍 {venueName} · 🕐 {timeslotLabel(tournament?.timeslot ?? '')}
         </p>
       )}
@@ -379,7 +379,7 @@ export default async function RosterPage({
       </div>
 
       <p className="mt-6">
-        <Link href={`/tournaments/${id}/teams`} className={linkClass}>
+        <Link href={`/tournaments/${id}/teams`} className="text-page-ink font-semibold hover:text-gold-bright hover:underline">
           Next: pair teams →
         </Link>
       </p>
