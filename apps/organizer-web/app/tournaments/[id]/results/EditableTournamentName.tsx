@@ -35,7 +35,7 @@ export default function EditableTournamentName({
 
   if (!isEditing) {
     if (!canRename) {
-      return <h1 className="mb-1 text-2xl font-bold text-slate-900">{name}</h1>;
+      return <h1 className="mb-1 text-2xl font-bold text-page-ink">{name}</h1>;
     }
     return (
       <h1 className="mb-1">
@@ -45,7 +45,7 @@ export default function EditableTournamentName({
             setIsEditing(true);
             setError(null);
           }}
-          className="text-2xl font-bold text-slate-900 text-left hover:text-navy-mid transition-colors"
+          className="text-2xl font-bold text-page-ink text-left hover:text-gold-bright transition-colors"
         >
           {name}
         </button>
@@ -72,7 +72,7 @@ export default function EditableTournamentName({
               setError(null);
             }
           }}
-          className="text-2xl font-bold text-slate-900 border-b-2 border-navy-mid focus:outline-none bg-transparent w-full"
+          className="text-2xl font-bold text-page-ink border-b-2 border-gold-bright focus:outline-none bg-transparent w-full"
         />
       </form>
       {error && <p className="text-xs font-semibold text-red-600 mt-1">{error}</p>}

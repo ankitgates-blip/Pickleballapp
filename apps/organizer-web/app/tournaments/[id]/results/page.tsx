@@ -51,7 +51,7 @@ export default async function ResultsPage({
   if (!tournament) {
     return (
       <OrganizerShell organizerName={organizer.name} role={role}>
-        <p className="text-slate-500">League not found.</p>
+        <p className="text-page-ink-muted">League not found.</p>
       </OrganizerShell>
     );
   }
@@ -254,7 +254,7 @@ export default async function ResultsPage({
         renameAction={renameTournament}
         canRename={role === 'owner'}
       />
-      <p className="text-sm text-slate-500 mb-6">
+      <p className="text-sm text-page-ink-muted mb-6">
         {tournament.date} · 📍 {venueName} · 🕐 {timeslotLabel(tournament.timeslot)} · {formatLabel(tournament.format)}
         {tournament.completed_at && (
           <> · Completed {new Date(tournament.completed_at).toLocaleDateString()}</>
