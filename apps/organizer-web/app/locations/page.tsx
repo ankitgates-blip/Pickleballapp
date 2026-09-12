@@ -303,7 +303,7 @@ export default async function LocationsPage({
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
       <h1 className={`text-2xl ${headingClass} mb-1`}>Leaderboard</h1>
-      <p className="text-xs text-muted mb-3">
+      <p className="text-xs text-page-ink-muted mb-3">
         10 pts per match win · 5 pts for a loss reaching 10–10 · +25 for a league win
         (+10 more for an undefeated one) · +10 for league runner-up · +10 for an 11-0
         win · Custom League &amp; League + Playoffs only, starting September 2026
@@ -317,7 +317,7 @@ export default async function LocationsPage({
           href="/locations"
           className={`stat-num inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
             selectedMonthParam === null
-              ? 'bg-navy-deep text-white'
+              ? 'bg-navy-mid text-white'
               : 'bg-navy-tint text-navy-deep hover:bg-navy-mid/20'
           }`}
         >
@@ -331,7 +331,7 @@ export default async function LocationsPage({
               href={`/locations?month=${value}`}
               className={`stat-num inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
                 selectedMonthParam === value
-                  ? 'bg-navy-deep text-white'
+                  ? 'bg-navy-mid text-white'
                   : 'bg-navy-tint text-navy-deep hover:bg-navy-mid/20'
               }`}
             >
