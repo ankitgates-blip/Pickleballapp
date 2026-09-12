@@ -231,13 +231,14 @@ export default function OrganizerShell({
           absolutely positioned over the header. An earlier version centered this on
           the logo's own `top-[196px] -translate-y-1/2` seam-straddling anchor, which
           is correct for a circular photo (half "inside" the header, half over the
-          page) but wrong for text: half the box landed below the header, painting
-          light `text-[#dbe4f5]` on the light page background (~1.2:1 contrast,
-          effectively invisible). Placing it here keeps it entirely on the page's own
-          light ground, using dark navy text, in the same dead-space band the logo
-          only partially fills (the logo's right edge sits at left-[30px]+140px =
+          page) but wrong for text: half the box landed below the header. Placing it
+          here keeps it entirely below the header, in the same dead-space band the
+          logo only partially fills (the logo's right edge sits at left-[30px]+140px =
           170px, so `ml-[170px]` clears it with a small gap -- margin, not padding,
-          so it doesn't eat into the `max-w-[190px]` budget meant for the text).
+          so it doesn't eat into the `max-w-[190px]` budget meant for the text). Text
+          uses the light page-ink tokens, matching the page background -- this used
+          to be dark navy text for a light page background; both were flipped together
+          when the page itself became navy (see globals.css/ui.ts's --color-page-ink).
           `lg:ml-10`: past the `lg` breakpoint this wrapper's own `mx-auto` centering
           has already inset its left edge by more than 170px minus the margin (at
           least 128px at exactly 1024px wide, growing from there), so the full
@@ -248,10 +249,10 @@ export default function OrganizerShell({
       {contextStrip && (
         <div className={`w-full mx-auto px-4 pt-2 ${containerMaxWidthClass}`}>
           <div className="ml-[170px] lg:ml-10 max-w-[190px] sm:max-w-sm">
-            <div className="font-heading font-bold text-sm sm:text-base text-navy-deep truncate">
+            <div className="font-heading font-bold text-sm sm:text-base text-page-ink truncate">
               {contextStrip.title}
             </div>
-            <div className="text-xs text-muted truncate">
+            <div className="text-xs text-page-ink-muted truncate">
               {contextStrip.dateLabel} · 📍 {contextStrip.venueName}
             </div>
           </div>

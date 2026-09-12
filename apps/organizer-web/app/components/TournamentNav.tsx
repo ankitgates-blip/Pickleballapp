@@ -16,7 +16,7 @@ export default function TournamentNav({
   current: (typeof steps)[number]['key'];
 }) {
   return (
-    <nav className="flex border-b border-slate-200 mb-6">
+    <nav className="flex border-b border-navy-light mb-6">
       {steps.map((step) => {
         const isActive = step.key === current;
         return (
@@ -26,8 +26,8 @@ export default function TournamentNav({
             aria-current={isActive ? 'page' : undefined}
             className={
               isActive
-                ? 'flex-1 text-center pb-2.5 text-sm font-bold text-navy-deep border-b-2 border-brand-orange -mb-px'
-                : 'flex-1 text-center pb-2.5 text-sm font-semibold text-muted hover:text-navy-mid border-b-2 border-transparent -mb-px transition-colors'
+                ? 'flex-1 text-center pb-2.5 text-sm font-bold text-page-ink border-b-2 border-brand-orange -mb-px'
+                : 'flex-1 text-center pb-2.5 text-sm font-semibold text-page-ink-muted hover:text-gold-bright border-b-2 border-transparent -mb-px transition-colors'
             }
           >
             {step.label}

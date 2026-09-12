@@ -7,10 +7,15 @@
 export default function EmptyState({
   icon,
   cta,
+  tone = 'light',
   children,
 }: {
   icon: React.ReactNode;
   cta?: React.ReactNode;
+  // 'light' = this EmptyState sits inside a cream/white card (the default,
+  // correct for every usage except locations/page.tsx's per-venue leaderboard
+  // card, which has its own explicit navy background).
+  tone?: 'light' | 'dark';
   children: React.ReactNode;
 }) {
   return (
@@ -18,7 +23,7 @@ export default function EmptyState({
       <div className="w-12 h-12 rounded-full bg-[#f4f1ea] text-navy-mid/50 flex items-center justify-center">
         {icon}
       </div>
-      <p className="text-slate-500 text-sm max-w-xs">{children}</p>
+      <p className={`text-sm max-w-xs ${tone === 'dark' ? 'text-page-ink-muted' : 'text-slate-500'}`}>{children}</p>
       {cta}
     </div>
   );

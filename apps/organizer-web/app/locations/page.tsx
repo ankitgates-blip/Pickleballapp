@@ -374,7 +374,7 @@ export default async function LocationsPage({
             style={{ background: NAVY_DEEP, border: `1px solid ${PLATE_STROKE}` }}
           >
             <h2 className="text-lg font-bold text-white mb-3">{venueName}</h2>
-            <EmptyState icon={<PaddleIcon />}>
+            <EmptyState icon={<PaddleIcon />} tone="dark">
               <span style={{ color: ON_NAVY_SECOND }}>
                 No matches played here yet {selectedMonthParam ? `in ${periodLabel.toLowerCase()}` : 'this month'}.
               </span>
