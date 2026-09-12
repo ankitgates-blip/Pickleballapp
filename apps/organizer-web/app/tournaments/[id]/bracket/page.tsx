@@ -1046,7 +1046,7 @@ export default async function BracketPage({
 
       {hasLeagueMatches && (
         <p className="mt-6 flex gap-4">
-          <Link href={`/tournaments/${id}/standings`} className={linkClass}>
+          <Link href={`/tournaments/${id}/standings`} className="text-page-ink font-semibold hover:text-gold-bright hover:underline">
             View standings →
           </Link>
         </p>
