@@ -28,7 +28,7 @@ export default async function SettingsPage() {
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
       <h1 className={`text-2xl ${headingClass} mb-2`}>Guests</h1>
-      <p className="text-sm text-muted mb-4">
+      <p className="text-sm text-page-ink-muted mb-4">
         A guest can create tournaments and leagues, generate rounds, and enter scores —
         they can never delete or edit anything.
       </p>
@@ -50,7 +50,7 @@ export default async function SettingsPage() {
         {(guests ?? []).map((g) => {
           const removeGuestMemberWithId = removeGuestMember.bind(null, g.id);
           return (
-            <div key={g.id} className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2">
+            <div key={g.id} className="flex items-center justify-between rounded-lg bg-card border border-[#eee7db] px-3 py-2">
               <span className="text-sm">{g.email}</span>
               <form action={removeGuestMemberWithId}>
                 <SaveButton className="text-sm text-red-600 font-semibold" pendingLabel="Removing…">
@@ -63,7 +63,7 @@ export default async function SettingsPage() {
         {(invites ?? []).map((i) => {
           const removeGuestInviteWithId = removeGuestInvite.bind(null, i.id);
           return (
-            <div key={i.id} className="flex items-center justify-between rounded-lg border border-dashed border-slate-300 px-3 py-2">
+            <div key={i.id} className="flex items-center justify-between rounded-lg bg-card border border-dashed border-[#d8cfb8] px-3 py-2">
               <span className="text-sm text-slate-500">{i.email} (pending)</span>
               <form action={removeGuestInviteWithId}>
                 <SaveButton className="text-sm text-red-600 font-semibold" pendingLabel="Removing…">
@@ -74,7 +74,7 @@ export default async function SettingsPage() {
           );
         })}
         {(guests ?? []).length === 0 && (invites ?? []).length === 0 && (
-          <p className="text-sm text-slate-500">No guests yet.</p>
+          <p className="text-sm text-page-ink-muted">No guests yet.</p>
         )}
       </div>
     </OrganizerShell>
