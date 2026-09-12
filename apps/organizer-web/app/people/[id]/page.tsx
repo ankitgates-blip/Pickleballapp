@@ -55,7 +55,7 @@ export default async function PersonDetailPage({
   if (!person) {
     return (
       <OrganizerShell organizerName={organizer.name} role={role}>
-        <p className="text-slate-500">Person not found.</p>
+        <p className="text-page-ink-muted">Person not found.</p>
       </OrganizerShell>
     );
   }
@@ -392,10 +392,10 @@ export default async function PersonDetailPage({
           <ThreatBadge winPercentage={stats.winPercentage} size="default" />
         </div>
       </div>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-page-ink-muted">
         {stats.lastPlayedDate ? `Last played: ${stats.lastPlayedDate}` : 'No matches played yet'}
       </p>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-page-ink-muted">
         {stats.winPercentage !== null ? (
           <>
             Win rate: {stats.winPercentage}%{' '}
@@ -409,7 +409,7 @@ export default async function PersonDetailPage({
       </p>
       {stats.winPercentage !== null && (
         <details className="mb-3">
-          <summary className="text-sm font-semibold text-navy-mid cursor-pointer w-fit">
+          <summary className="text-sm font-semibold text-page-ink cursor-pointer w-fit">
             What are Threat Tiers?
           </summary>
           <div className="mt-2 max-w-sm">
@@ -417,7 +417,7 @@ export default async function PersonDetailPage({
           </div>
         </details>
       )}
-      {profileSummary && <p className="text-sm text-slate-500">{profileSummary}</p>}
+      {profileSummary && <p className="text-sm text-page-ink-muted">{profileSummary}</p>}
       {signatureShotBadges.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-6">
           {signatureShotBadges.map((b) => (
@@ -430,7 +430,7 @@ export default async function PersonDetailPage({
       {signatureShotBadges.length === 0 && profileSummary && <div className="mb-6" />}
 
       <div className="mb-6">
-        <h2 className="text-sm font-bold text-slate-700 mb-2">Player Stats Card</h2>
+        <h2 className="text-sm font-bold text-page-ink mb-2">Player Stats Card</h2>
         <PlayerStatsCard
           name={displayName}
           photoUrl={person.photo_url}
@@ -454,7 +454,7 @@ export default async function PersonDetailPage({
       {role === 'owner' && (
         <div className="mb-6">
           <details>
-            <summary className="cursor-pointer text-sm font-bold text-navy-mid hover:text-navy-deep list-none mb-3">
+            <summary className="cursor-pointer text-sm font-bold text-page-ink hover:text-gold-bright list-none mb-3">
               ✏️ Edit Profile
             </summary>
             <div className={`${cardClass} flex flex-col gap-3 max-w-md mb-3`}>
