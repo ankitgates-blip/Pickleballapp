@@ -36,8 +36,8 @@ export default async function PublicPersonPage({
 
   if (!person) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-slate-500">Player not found.</p>
+      <main className="min-h-screen flex items-center justify-center bg-background">
+        <p className="text-page-ink-muted">Player not found.</p>
       </main>
     );
   }
@@ -292,7 +292,7 @@ export default async function PublicPersonPage({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-background">
       <header className="relative overflow-hidden bg-gradient-to-br from-navy-deep via-navy-mid to-navy-light text-white">
         <div
           aria-hidden
