@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Navy page background -- matches the header's own darkest gradient stop
+     (rgba(12,24,48,0.9) over the skyline photo) so the header flows into the
+     page with no visible seam. See docs/superpowers/specs/2026-09-09-navy-page-background-design.md */
+  --background: #0c1830;
+  --foreground: #f8fafc;
 }
 
 @theme inline {
@@ -27,11 +30,24 @@
   --color-loss: #9f1239;
   --color-ball: #d9e021;
   --color-muted: #64748b;
+  /* Warm cream card fill -- replaces bg-white on cardClass/vibrantCardClass.
+     Lighter than the existing #eee7db card border, same warm family. */
+  --color-card: #faf7f0;
+  /* Light text for content sitting directly on the page (not inside a cream
+     card) -- headings, standalone badges, loose paragraphs. Matches the
+     header wordmark's own established white text value. */
+  --color-page-ink: #f8fafc;
+  /* De-emphasized light text for the same page-direct contexts, where the
+     original color was already a muted gray (text-muted, text-slate-500)
+     rather than a strong heading color. Same value as ON_NAVY_MUTED in
+     app/components/leaderboardPalette.ts -- reused, not reinvented, since
+     that's this app's existing "muted text on navy" convention. */
+  --color-page-ink-muted: #8ea6c8;
 }
 
 body {
   background-color: var(--background);
-  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(248, 250, 252, 0.06) 1px, transparent 1px);
   background-size: 18px 18px;
   color: var(--foreground);
 }

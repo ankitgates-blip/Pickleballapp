@@ -1,13 +1,13 @@
-export const cardClass = 'bg-white rounded-2xl shadow-sm border border-[#eee7db] p-6';
+export const cardClass = 'bg-card rounded-2xl shadow-sm border border-[#eee7db] p-6';
 
 // For cards whose entire purpose is a single action the organizer needs to take
 // (generate/skip a round, add a match) — a warm gold-tinted card that stands apart
-// from the plain white read-only cards (match lists, standings) around it.
+// from the plain read-only cards (match lists, standings) around it.
 export const actionCardClass =
-  'bg-gradient-to-br from-[#fdf6e8] to-white rounded-2xl shadow-[0_4px_14px_rgba(168,135,79,0.18)] border-2 border-gold/50 p-6';
+  'bg-gradient-to-br from-[#fdf6e8] to-card rounded-2xl shadow-[0_4px_14px_rgba(168,135,79,0.18)] border-2 border-gold/50 p-6';
 
 export const vibrantCardClass =
-  'bg-white rounded-2xl p-4 border border-[#eee7db] shadow-[0_10px_25px_rgba(12,24,48,0.12)] relative overflow-hidden';
+  'bg-card rounded-2xl p-4 border border-[#eee7db] shadow-[0_10px_25px_rgba(12,24,48,0.12)] relative overflow-hidden';
 
 export const inputClass =
   'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid';
@@ -29,7 +29,10 @@ export const pillClass =
 export const playerCardClass =
   'aspect-square bg-gradient-to-br from-navy-mid to-navy-deep rounded-2xl border border-gold/40 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(12,24,48,0.3)] hover:border-gold/70 flex flex-col items-center justify-center gap-2.5 p-4 text-center';
 
-export const headingClass = 'font-heading font-bold text-navy-deep';
+// Page-level h1 color -- every usage of this class sits directly on the page
+// background (verified during planning: all 11 usages across the app), not
+// inside a card, so it needs the light page-ink color, not a dark one.
+export const headingClass = 'font-heading font-bold text-page-ink';
 
 // A gold, tracked-caps section label with a small accent tick -- for a sub-section
 // inside a page (e.g. "Player of the Month" / "Race to Player of the Month") that
