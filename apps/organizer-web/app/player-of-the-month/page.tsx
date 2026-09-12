@@ -249,7 +249,7 @@ export default async function PlayerOfTheMonthPage() {
 
       {venueSections.map(({ venue, lastMonthRow, winnerPerson, winnerMatches, winnerWins, winnerLosses, winnerRating, race }) => (
         <div key={venue.id} className="mb-8">
-          <h2 className="text-lg font-bold text-slate-900 mb-3">{venue.name}</h2>
+          <h2 className="text-lg font-bold text-page-ink mb-3">{venue.name}</h2>
 
           <div className={`${cardClass} mb-4`}>
             <h3 className={sectionKickerClass}>
