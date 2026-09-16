@@ -51,7 +51,7 @@ export default async function SettingsPage() {
           const removeGuestMemberWithId = removeGuestMember.bind(null, g.id);
           return (
             <div key={g.id} className="flex items-center justify-between rounded-lg bg-card border border-[#eee7db] px-3 py-2">
-              <span className="text-sm">{g.email}</span>
+              <span className="text-sm text-slate-900">{g.email}</span>
               <form action={removeGuestMemberWithId}>
                 <SaveButton className="text-sm text-red-600 font-semibold" pendingLabel="Removing…">
                   Remove

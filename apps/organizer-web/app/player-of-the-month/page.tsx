@@ -275,6 +275,7 @@ export default async function PlayerOfTheMonthPage() {
                 totalMatches={lastMonthRow?.matches_played ?? 0}
                 winsInLast10={winsInLastN(winnerMatches, 10)}
                 signatureShots={signatureShotsForPerson(winnerPerson.signature_shot)}
+                tone="light"
               />
             ) : (
               <p className="text-sm text-slate-500">

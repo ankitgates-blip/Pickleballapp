@@ -241,7 +241,7 @@ export default async function RosterPage({
               name="venueId"
               required
               defaultValue={tournament?.venue_id ?? ''}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="flex-1 rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
             >
               {(venues ?? []).map((v) => (
                 <option key={v.id} value={v.id}>
@@ -253,7 +253,7 @@ export default async function RosterPage({
               name="timeslot"
               required
               defaultValue={tournament?.timeslot ?? ''}
-              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="flex-1 rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
             >
               {TIME_SLOTS.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -268,7 +268,7 @@ export default async function RosterPage({
               placeholder="Max players"
               aria-label="Max players"
               defaultValue={tournament?.max_players ?? ''}
-              className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="w-32 rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
             />
             <SaveButton className={primaryButtonClass} pendingLabel="Saving…">
               Save
@@ -317,7 +317,7 @@ export default async function RosterPage({
               rows={8}
               placeholder="One player name per line"
               required
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="w-full rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
             />
             <SaveButton className={primaryButtonClass} pendingLabel="Adding…">
               Add Players

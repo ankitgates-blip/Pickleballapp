@@ -627,7 +627,7 @@ export default function ScheduleCard({
           </text>
         </svg>
       </button>
-      <CardShareHint />
+      <CardShareHint tone="dark" />
       {status === 'error' && (
         <p className="text-xs text-red-600 mt-1">Couldn&apos;t generate the image. Try again.</p>
       )}

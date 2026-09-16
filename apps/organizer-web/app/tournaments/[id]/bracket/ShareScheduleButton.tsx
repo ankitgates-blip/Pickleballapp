@@ -80,7 +80,7 @@ export default function ShareScheduleButton({
         {status === 'generating' ? 'Generating…' : '📤 Share Schedule'}
       </button>
       {status === 'unsupported' && (
-        <p className="text-xs text-slate-500 mt-1.5">
+        <p className="text-xs text-page-ink-muted mt-1.5">
           Downloaded — this browser doesn't support direct sharing. Attach the file to WhatsApp manually.
         </p>
       )}

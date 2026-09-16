@@ -448,6 +448,7 @@ export default async function PersonDetailPage({
           winsVsHigherRated={cardWinsVsHigherRated}
           totalMatches={cardTotalMatches}
           winsInLast10={cardWinsInLast10}
+          tone="dark"
         />
       </div>
 

@@ -10,7 +10,7 @@ export const vibrantCardClass =
   'bg-card rounded-2xl p-4 border border-[#eee7db] shadow-[0_10px_25px_rgba(12,24,48,0.12)] relative overflow-hidden';
 
 export const inputClass =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid';
+  'w-full rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid';
 
 export const primaryButtonClass =
   'inline-flex items-center justify-center rounded-full bg-gradient-to-br from-brand-orange to-brand-orange-deep hover:from-[#e0752e] hover:to-[#c65530] text-white font-bold px-5 py-2.5 text-sm shadow-[0_6px_16px_rgba(210,98,28,0.4)] transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0';

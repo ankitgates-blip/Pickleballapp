@@ -12,7 +12,7 @@ import { assignRanksWithTies } from '@/lib/stats/rankWithTies';
 import { monthDateRange, monthToDateRange, monthsToCheck } from '@/lib/stats/monthRange';
 import LocationLeaderboardShareCard from './LocationLeaderboardShareCard';
 import LeaderboardTable, { type LeaderboardTableRow } from '@/app/components/LeaderboardTable';
-import { NAVY_DEEP, PLATE_STROKE, ON_NAVY_SECOND } from '@/app/components/leaderboardPalette';
+import { NAVY_DEEP, PLATE_STROKE } from '@/app/components/leaderboardPalette';
 import Link from 'next/link';
 
 const MONTH_ABBR = [
@@ -375,9 +375,7 @@ export default async function LocationsPage({
           >
             <h2 className="text-lg font-bold text-white mb-3">{venueName}</h2>
             <EmptyState icon={<PaddleIcon />} tone="dark">
-              <span style={{ color: ON_NAVY_SECOND }}>
-                No matches played here yet {selectedMonthParam ? `in ${periodLabel.toLowerCase()}` : 'this month'}.
-              </span>
+              No matches played here yet {selectedMonthParam ? `in ${periodLabel.toLowerCase()}` : 'this month'}.
             </EmptyState>
           </div>
         )

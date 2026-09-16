@@ -18,7 +18,7 @@ const TIER_ROWS: { sample: number; range: string }[] = [
 // of what it means or how the bands are set.
 export default function ThreatTiersLegend() {
   return (
-    <div className="rounded-xl border border-[#2c4a7d] bg-[#0c1830] p-4">
+    <div className="rounded-xl border border-[#2c4a7d] bg-[#16294e] p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="font-heading text-sm font-bold tracking-wide text-white">THREAT TIERS</h3>
         <span className="text-[10px] font-bold tracking-widest text-slate-400">BADGE</span>

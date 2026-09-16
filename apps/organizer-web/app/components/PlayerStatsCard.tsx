@@ -24,6 +24,11 @@ export type PlayerStatsCardProps = {
   winsInLast10: number;
   signatureShots: { emoji: string; skillName: string }[];
   celebrationLabel?: string; // e.g. "PLAYER OF THE MONTH — AUGUST 2026" -- when set, adds a gold banner above the card
+  // Forwarded to CardShareHint -- 'dark' (default) since this card's most common
+  // caller (the People profile page) renders it page-direct on the navy background;
+  // player-of-the-month/page.tsx explicitly passes 'light' since it renders this
+  // card-internal (inside a cardClass div).
+  tone?: 'light' | 'dark';
 };
 
 const CARD_WIDTH = 640;
@@ -95,6 +100,7 @@ export default function PlayerStatsCard({
   winsInLast10,
   signatureShots,
   celebrationLabel,
+  tone = 'dark',
 }: PlayerStatsCardProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -529,7 +535,7 @@ export default function PlayerStatsCard({
           )}
         </svg>
       </button>
-      <CardShareHint />
+      <CardShareHint tone={tone} />
       {status === 'error' && (
         <p className="text-xs text-red-600 mt-1">Couldn&apos;t generate the image. Try again.</p>
       )}
