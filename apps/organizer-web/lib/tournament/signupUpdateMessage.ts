@@ -108,3 +108,19 @@ export function groupRsvpNames(rsvps: RsvpEntry[], personIdsOnRoster: Set<string
     outNames: named.filter((r) => r.status === 'out').map((r) => r.name),
   };
 }
+
+// A stable fingerprint of who is in/waiting/tentative/out, so the roster page can tell
+// whether anything changed since the organizer last sent an update to the group.
+export function signupSnapshot(groups: {
+  inNames: string[];
+  waitlistNames: string[];
+  tentativeNames: string[];
+  outNames: string[];
+}): string {
+  return JSON.stringify([
+    groups.inNames,
+    groups.waitlistNames,
+    groups.tentativeNames,
+    groups.outNames,
+  ]);
+}

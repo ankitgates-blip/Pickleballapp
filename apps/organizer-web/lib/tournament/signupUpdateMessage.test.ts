@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { courtStatus, courtStatusLine, buildSignupUpdateMessage, groupRsvpNames } from './signupUpdateMessage';
+import { courtStatus, courtStatusLine, buildSignupUpdateMessage, groupRsvpNames, signupSnapshot } from './signupUpdateMessage';
 
 describe('courtStatus', () => {
   it('follows the 8 full / 10 max / 12 for a third court rule', () => {
@@ -96,5 +96,14 @@ describe('groupRsvpNames', () => {
       new Set(['a'])
     );
     expect(groups).toEqual({ waitlistNames: ['Ben'], tentativeNames: ['Dev'], outNames: ['Cat'] });
+  });
+});
+
+describe('signupSnapshot', () => {
+  const base = { inNames: ['Ana'], waitlistNames: [], tentativeNames: [], outNames: ['Ben'] };
+
+  it('is equal for the same groups and changes when someone moves', () => {
+    expect(signupSnapshot(base)).toBe(signupSnapshot({ ...base }));
+    expect(signupSnapshot(base)).not.toBe(signupSnapshot({ ...base, inNames: ['Ana', 'Ben'], outNames: [] }));
   });
 });
