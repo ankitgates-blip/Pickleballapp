@@ -1,4 +1,5 @@
 // apps/organizer-web/app/t/[id]/page.tsx
+import { Clock, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createClient } from '@/lib/supabase/server';
@@ -122,7 +123,7 @@ export default async function PublicTournamentPage({
           <Image src="/logo.png" alt="PicklerAlly DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
           <h1 className="text-2xl font-bold tracking-tight">{tournament.name}</h1>
           <p className="text-ink-muted text-sm mt-1 font-medium">
-            {tournament.date} · 📍 {venueName} · 🕐 {timeslotLabel(tournament.timeslot)}
+            {tournament.date} · <MapPin aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{venueName} · <Clock aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{timeslotLabel(tournament.timeslot)}
           </p>
         </div>
       </header>

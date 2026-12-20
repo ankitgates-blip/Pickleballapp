@@ -1,4 +1,5 @@
 // apps/organizer-web/app/tournaments/[id]/results/page.tsx
+import { Clock, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import {
@@ -23,7 +24,6 @@ import ShareResultsButton from './ShareResultsButton';
 import ChampionCard from './ChampionCard';
 import EditableTournamentName from './EditableTournamentName';
 import { renameTournament } from './actions';
-import ShareHint from '@/app/components/ShareHint';
 
 type LadderRoundResult = ClaimTheThroneRoundResult;
 
@@ -256,7 +256,7 @@ export default async function ResultsPage({
         canRename={role === 'owner'}
       />
       <p className="text-sm text-page-ink-muted mb-6">
-        {tournament.date} · 📍 {venueName} · 🕐 {timeslotLabel(tournament.timeslot)} · {formatLabel(tournament.format)}
+        {tournament.date} · <MapPin aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{venueName} · <Clock aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{timeslotLabel(tournament.timeslot)} · {formatLabel(tournament.format)}
         {tournament.completed_at && (
           <> · Completed {new Date(tournament.completed_at).toLocaleDateString()}</>
         )}
@@ -275,7 +275,6 @@ export default async function ResultsPage({
           standingsRows={exportStandingsRows}
           matchGroups={exportMatchGroups}
         />
-        <ShareHint />
       </div>
 
       {championName && (

@@ -1,4 +1,5 @@
 // apps/organizer-web/app/player-of-the-month/page.tsx
+import { Flag, Trophy } from 'lucide-react';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import { lockMissingPlayerOfTheMonthWinners } from './lockMissingWinners';
 import { rankMonthlyCandidates, rankMonthlyCandidatesByPoints } from '@/lib/stats/playerOfTheMonth';
@@ -21,6 +22,7 @@ import OrganizerShell from '@/app/components/OrganizerShell';
 import { cardClass, headingClass, sectionKickerClass } from '@/app/components/ui';
 import { SIGNATURE_SHOT_OPTIONS } from '@/lib/people/profileOptions';
 import type { RawMatch, RawTeam } from '@/lib/stats/types';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -111,18 +113,15 @@ export default async function PlayerOfTheMonthPage() {
     const tournamentDateById = new Map(tournaments.map((t) => [t.id, t.date]));
 
     const [{ data: teamsRaw }, { data: playersRaw }, { data: matchesRaw }] = await Promise.all([
-      supabase
-        .from('teams')
-        .select('id, tournament_id, player_1_id, player_2_id')
-        .in('tournament_id', tournamentIds),
-      supabase
-        .from('players')
-        .select('id, tournament_id, person_id')
-        .in('tournament_id', tournamentIds),
-      supabase
-        .from('matches')
-        .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
-        .in('tournament_id', tournamentIds),
+      fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, tournament_id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+      fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, tournament_id, person_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+      fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court').in('tournament_id', ids).order('id').range(from, to)
+        ),
     ]);
 
     const personIdByPlayerId = new Map((playersRaw ?? []).map((p) => [p.id, p.person_id as string | null]));
@@ -263,7 +262,7 @@ export default async function PlayerOfTheMonthPage() {
           <div className={`${cardClass} mb-4`}>
             <h3 className={sectionKickerClass}>
               <span className="inline-block w-[3px] h-4 rounded-full bg-gold-bright" />
-              🏆 Player of the Month
+              <Trophy aria-hidden size={14} />Player of the Month
             </h3>
             {winnerPerson ? (
               <PlayerOfTheMonthCard
@@ -295,7 +294,7 @@ export default async function PlayerOfTheMonthPage() {
 
           <h3 className={sectionKickerClass}>
             <span className="inline-block w-[3px] h-4 rounded-full bg-gold-bright" />
-            🏁 Race to Player of the Month — {MONTH_NAMES[currentMonth - 1]} {currentYear}
+            <Flag aria-hidden size={14} />Race to Player of the Month — {MONTH_NAMES[currentMonth - 1]} {currentYear}
           </h3>
           <div className={race.length > 0 ? '' : cardClass}>
             {race.length === 0 ? (

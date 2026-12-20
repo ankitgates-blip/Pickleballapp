@@ -1,4 +1,5 @@
 // apps/organizer-web/app/people/[id]/page.tsx
+import { Pencil } from 'lucide-react';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
 import { cardClass, pillClass, inputClass, primaryButtonClass, headingClass } from '@/app/components/ui';
@@ -33,7 +34,7 @@ import SharePlayerStatsButton from './SharePlayerStatsButton';
 import { computeTournamentChampionPersonIds } from '@/lib/tournament/champion';
 import { renderTrend, trendColorClass } from '@/lib/stats/trend';
 import type { RawMatch, RawTeam, TournamentWon } from '@/lib/stats/types';
-import ShareHint from '@/app/components/ShareHint';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const MENTOR_GAP = 15; // percentage points a partner's overall win% must trail yours by to count as "carrying" them
 
@@ -94,18 +95,15 @@ export default async function PersonDetailPage({
 
   const [{ data: players }, { data: teamsRaw }, { data: matchesRaw }] = tournamentIds.length
     ? await Promise.all([
-        supabase
-          .from('players')
-          .select('id, tournament_id, person_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('teams')
-          .select('id, tournament_id, player_1_id, player_2_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('matches')
-          .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
-          .in('tournament_id', tournamentIds),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, tournament_id, person_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, tournament_id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status').in('tournament_id', ids).order('id').range(from, to)
+        ),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
 
@@ -452,7 +450,7 @@ export default async function PersonDetailPage({
         <div className="mb-6">
           <details>
             <summary className="cursor-pointer text-sm font-bold text-page-ink hover:text-gold-bright list-none mb-3">
-              ✏️ Edit Profile
+              <span className="inline-flex items-center"><Pencil aria-hidden size={16} className="mr-2" />Edit Profile</span>
             </summary>
             <div className={`${cardClass} flex flex-col gap-3 max-w-md mb-3`}>
               <form action={uploadPersonPhotoWithId} className="flex items-center gap-2">
@@ -625,7 +623,6 @@ export default async function PersonDetailPage({
           bestPartnerLabel={bestPartnerLabel}
           matchHistoryRows={matchHistoryRows}
         />
-        <ShareHint />
       </div>
 
       <div className={`${cardClass} mb-6`}>

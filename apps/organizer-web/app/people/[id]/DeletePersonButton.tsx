@@ -1,5 +1,6 @@
 'use client';
 
+import { Trash2 } from 'lucide-react';
 import { useTransition } from 'react';
 
 export default function DeletePersonButton({
@@ -28,7 +29,7 @@ export default function DeletePersonButton({
       disabled={isPending}
       className="text-sm font-bold text-rose-300 hover:text-rose-300 disabled:opacity-50"
     >
-      {isPending ? 'Deleting…' : '🗑 Delete Player Completely'}
+      {isPending ? 'Deleting…' : <><Trash2 aria-hidden size={16} className="mr-2 shrink-0" />Delete Player Completely</>}
     </button>
   );
 }

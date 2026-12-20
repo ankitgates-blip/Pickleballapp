@@ -1,4 +1,5 @@
 // apps/organizer-web/app/tournaments/[id]/roster/page.tsx
+import { Clock, MapPin, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
@@ -20,7 +21,6 @@ import ShareRosterButton from './ShareRosterButton';
 import ShareLeagueInviteButton from './ShareLeagueInviteButton';
 import ShareSignupUpdateButton from './ShareSignupUpdateButton';
 import MarkRosterSeen from './MarkRosterSeen';
-import ShareHint from '@/app/components/ShareHint';
 import {
   startAddPlayers,
   confirmAddPlayers,
@@ -260,7 +260,6 @@ export default async function RosterPage({
           unpairedPlayerNames={unpairedPlayerNames}
           allPlayerNames={allPlayerNames}
         />
-        <ShareHint />
       </div>
 
       {!isCompleted && role === 'owner' && (
@@ -309,7 +308,7 @@ export default async function RosterPage({
 
       {role !== 'owner' && (
         <p className="text-sm text-page-ink-muted mb-6">
-          📍 {venueName} · 🕐 {timeslotLabel(tournament?.timeslot ?? '')}
+          <MapPin aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{venueName} · <Clock aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{timeslotLabel(tournament?.timeslot ?? '')}
         </p>
       )}
 
@@ -369,7 +368,7 @@ export default async function RosterPage({
         </h2>
         {duplicateNames.size > 0 && (
           <AlertBanner tone="warning" className="mb-3">
-            ⚠ Duplicate name(s) — double-check pairing later:{' '}
+            <TriangleAlert aria-hidden size={14} className="inline-block align-[-2px] mr-1" />Duplicate name(s) — double-check pairing later:{' '}
             {Array.from(duplicateNames).join(', ')}
           </AlertBanner>
         )}

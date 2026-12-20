@@ -1,5 +1,6 @@
 'use client';
 
+import { Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { outlineButtonClass } from '@/app/components/ui';
 import { shareOrDownloadPdf, sanitizeFileNamePart } from '@/lib/pdf/pdfShare';
@@ -77,7 +78,7 @@ export default function ShareScheduleButton({
         disabled={status === 'generating'}
         className={outlineButtonClass}
       >
-        {status === 'generating' ? 'Generating…' : '📤 Share Schedule'}
+        {status === 'generating' ? 'Generating…' : <><Share2 aria-hidden size={16} className="mr-2 shrink-0" />Share Schedule</>}
       </button>
       {status === 'unsupported' && (
         <p className="text-xs text-page-ink-muted mt-1.5">

@@ -17,6 +17,7 @@ import type { RawMatch, RawTeam, TournamentWon } from '@/lib/stats/types';
 import { cardClass, pillClass } from '@/app/components/ui';
 import PersonAvatar from '@/app/components/PersonAvatar';
 import AchievementsGrid from '@/app/components/AchievementsGrid';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const MENTOR_GAP = 15; // percentage points a partner's overall win% must trail yours by to count as "carrying" them
 
@@ -77,18 +78,15 @@ export default async function PublicPersonPage({
 
   const [{ data: players }, { data: teamsRaw }, { data: matchesRaw }] = tournamentIds.length
     ? await Promise.all([
-        supabase
-          .from('players')
-          .select('id, tournament_id, person_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('teams')
-          .select('id, tournament_id, player_1_id, player_2_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('matches')
-          .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
-          .in('tournament_id', tournamentIds),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, tournament_id, person_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, tournament_id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status').in('tournament_id', ids).order('id').range(from, to)
+        ),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
 

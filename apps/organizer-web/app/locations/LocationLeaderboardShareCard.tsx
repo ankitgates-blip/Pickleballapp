@@ -1,5 +1,6 @@
 'use client';
 
+import { Share2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { shareOrDownloadFile, sanitizeFileNamePart } from '@/lib/pdf/pdfShare';
 import { threatTierFor } from '@/lib/stats/threatLevel';
@@ -122,6 +123,13 @@ export default function LocationLeaderboardShareCard({
   // rank 3), and both must get the podium/medal treatment. Slicing the first 3 array
   // entries instead would strand the second tied player in the plain body-row list
   // even though they're genuinely 3rd place too.
+  // Same rule as the on-screen LeaderboardTable: with no points on the board yet, show
+  // wins instead of a column of zeros, and mark shared ranks as T1, T2...
+  const showPoints = shownRows.some((r) => r.totalPoints > 0);
+  const statOf = (r: { totalPoints: number; matchWins: number }) => (showPoints ? r.totalPoints : r.matchWins);
+  const rankCounts = new Map<number, number>();
+  for (const r of shownRows) rankCounts.set(r.rank, (rankCounts.get(r.rank) ?? 0) + 1);
+  const rankLabel = (rank: number) => ((rankCounts.get(rank) ?? 0) > 1 ? `T${rank}` : `${rank}`);
   const podiumRows = shownRows.filter((r) => r.rank <= 3);
   const bodyRows = shownRows.filter((r) => r.rank > 3);
   const podiumHeight = podiumRows.length * PODIUM_ROW_HEIGHT;
@@ -369,7 +377,7 @@ export default function LocationLeaderboardShareCard({
                     textAnchor="middle"
                     fontFamily="var(--font-oswald), sans-serif"
                   >
-                    {row.rank}
+                    {rankLabel(row.rank)}
                   </text>
 
                   <text
@@ -416,7 +424,7 @@ export default function LocationLeaderboardShareCard({
                     letterSpacing="2"
                     fontFamily="var(--font-oswald), sans-serif"
                   >
-                    TOTAL POINTS
+                    {showPoints ? 'TOTAL POINTS' : 'WINS'}
                   </text>
                   <text
                     x={CONTENT_RIGHT - 86}
@@ -427,7 +435,7 @@ export default function LocationLeaderboardShareCard({
                     textAnchor="middle"
                     fontFamily="var(--font-oswald), sans-serif"
                   >
-                    {row.totalPoints}
+                    {statOf(row)}
                   </text>
                 </g>
               );
@@ -486,7 +494,7 @@ export default function LocationLeaderboardShareCard({
                   letterSpacing="2"
                   fontFamily="var(--font-oswald), sans-serif"
                 >
-                  PTS
+                  {showPoints ? 'PTS' : 'WINS'}
                 </text>
               </>
             )}
@@ -510,7 +518,7 @@ export default function LocationLeaderboardShareCard({
                     textAnchor="middle"
                     fontFamily="var(--font-oswald), sans-serif"
                   >
-                    {row.rank}
+                    {rankLabel(row.rank)}
                   </text>
                   <text
                     x={CONTENT_LEFT + 64}
@@ -547,18 +555,18 @@ export default function LocationLeaderboardShareCard({
                     letterSpacing="1.5"
                     fontFamily="var(--font-oswald), sans-serif"
                   >
-                    TOTAL POINTS
+                    {showPoints ? 'TOTAL POINTS' : 'WINS'}
                   </text>
                   <text
                     x={CONTENT_RIGHT - 75}
                     y={y + 57}
                     fontSize="26"
                     fontWeight="900"
-                    fill={row.totalPoints > 0 ? ON_NAVY_PRIMARY : ON_NAVY_FAINT}
+                    fill={statOf(row) > 0 ? ON_NAVY_PRIMARY : ON_NAVY_FAINT}
                     textAnchor="middle"
                     fontFamily="var(--font-oswald), sans-serif"
                   >
-                    {row.totalPoints}
+                    {statOf(row)}
                   </text>
                 </g>
               );
@@ -592,7 +600,7 @@ export default function LocationLeaderboardShareCard({
         </svg>
       </div>
       <button type="button" onClick={handleDownload} disabled={status === 'generating'} className={outlineButtonClass}>
-        {status === 'generating' ? 'Generating…' : `📤 Share ${venueName} Leaderboard`}
+        {status === 'generating' ? 'Generating…' : <><Share2 aria-hidden size={16} className="mr-2 shrink-0" />Share {venueName} Leaderboard</>}
       </button>
       {status === 'error' && (
         <p className="text-xs text-red-600 mt-1.5">Couldn&apos;t generate the image. Try again.</p>

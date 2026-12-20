@@ -1,4 +1,5 @@
 // apps/organizer-web/app/tournaments/[id]/bracket/page.tsx
+import { Lock, LockOpen } from 'lucide-react';
 import Link from 'next/link';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
@@ -20,7 +21,6 @@ import ScheduleCard from './ScheduleCard';
 import RegenerateLeagueRoundsButton from './RegenerateLeagueRoundsButton';
 import SaveButton from '@/app/components/SaveButton';
 import AlertBanner from '@/app/components/AlertBanner';
-import ShareHint from '@/app/components/ShareHint';
 import RoundActionCard from '@/app/components/RoundActionCard';
 import StandingsTable from '@/app/components/StandingsTable';
 
@@ -518,7 +518,7 @@ export default async function BracketPage({
             className={outlineButtonClass}
             pendingLabel={tournament?.results_unlocked_at ? 'Locking…' : 'Unlocking…'}
           >
-            {tournament?.results_unlocked_at ? '🔒 Lock Editing' : '🔓 Unlock Editing'}
+            {tournament?.results_unlocked_at ? <><Lock aria-hidden size={16} className="mr-2 shrink-0" />Lock Editing</> : <><LockOpen aria-hidden size={16} className="mr-2 shrink-0" />Unlock Editing</>}
           </SaveButton>
         </form>
       )}
@@ -544,7 +544,6 @@ export default async function BracketPage({
               formatLabel={formatLabel(format)}
               matchGroups={exportMatchGroups}
             />
-            <ShareHint />
           </>
         )}
       </div>

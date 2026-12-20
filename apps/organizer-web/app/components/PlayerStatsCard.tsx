@@ -345,11 +345,11 @@ export default function PlayerStatsCard({
             </>
           )}
           {ageHandednessLabel && (
-            <text x="118" y="64" fontSize="11" fill="#c9a865" fontFamily="Geist, sans-serif">
+            <text x="118" y="64" fontSize="12" fill="#c9a865" fontFamily="Geist, sans-serif">
               {ageHandednessLabel}
             </text>
           )}
-          <text x="118" y="79" fontSize="10" fill="#94a3b8" letterSpacing="1" fontFamily="Oswald, sans-serif">
+          <text x="118" y="79" fontSize="11" fill="#94a3b8" letterSpacing="1" fontFamily="Oswald, sans-serif">
             PICKLERALLY DXB PLAYER CARD
           </text>
 
@@ -357,7 +357,7 @@ export default function PlayerStatsCard({
           <text x="77" y="142" fontSize="21" fontWeight="800" fill="#f8fafc" textAnchor="middle" fontFamily="Oswald, sans-serif">
             {rating.toFixed(2)}
           </text>
-          <text x="77" y="156" fontSize="8" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
+          <text x="77" y="156" fontSize="10" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
             RATING
           </text>
           <text x="77" y="169" fontSize="11" fill="#fbbf24" textAnchor="middle" fontFamily="Geist, sans-serif">
@@ -368,7 +368,7 @@ export default function PlayerStatsCard({
           <text x="203" y="142" fontSize="21" fontWeight="800" fill={palette.accent} textAnchor="middle" fontFamily="Oswald, sans-serif">
             {formPercentage}
           </text>
-          <text x="203" y="156" fontSize="8" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
+          <text x="203" y="156" fontSize="10" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
             FORM
           </text>
           <rect x="152" y="161" width="102" height="6" rx="3" fill="url(#heatScale)" />
@@ -378,7 +378,7 @@ export default function PlayerStatsCard({
           <text x="329" y="142" fontSize="21" fontWeight="800" fill={palette.accent} textAnchor="middle" fontFamily="Oswald, sans-serif">
             {threatPercentage}
           </text>
-          <text x="329" y="156" fontSize="8" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
+          <text x="329" y="156" fontSize="10" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
             THREAT LVL
           </text>
           <rect x="278" y="161" width="102" height="6" rx="3" fill="url(#heatScale)" />
@@ -464,27 +464,27 @@ export default function PlayerStatsCard({
             {threatTier.emoji} {threatTier.label} {threatTier.emoji}
           </text>
 
-          <text x="444" y="84" fontSize="11.5" fill="#e2e8f0" fontFamily="Geist, sans-serif">
+          <text x="444" y="84" fontSize="14" fill="#e2e8f0" fontFamily="Geist, sans-serif">
             🏆 {wins}-{losses} record
           </text>
           <line x1="444" y1="94" x2="616" y2="94" stroke="#3f1d5c" />
-          <text x="444" y="122" fontSize="11.5" fill="#e2e8f0" fontFamily="Geist, sans-serif">
+          <text x="444" y="122" fontSize="14" fill="#e2e8f0" fontFamily="Geist, sans-serif">
             🔥 Best streak: {winStreak} games
           </text>
           <line x1="444" y1="132" x2="616" y2="132" stroke="#3f1d5c" />
-          <text x="444" y="160" fontSize="11.5" fill="#e2e8f0" fontFamily="Geist, sans-serif">
+          <text x="444" y="160" fontSize="14" fill="#e2e8f0" fontFamily="Geist, sans-serif">
             🏆 {winsInLast10} wins in last 10 games
           </text>
           <line x1="444" y1="170" x2="616" y2="170" stroke="#3f1d5c" />
-          <text x="444" y="198" fontSize="11.5" fill="#e2e8f0" fontFamily="Geist, sans-serif">
+          <text x="444" y="198" fontSize="14" fill="#e2e8f0" fontFamily="Geist, sans-serif">
             📈 {trendLabel} percentage points
           </text>
           <line x1="444" y1="208" x2="616" y2="208" stroke="#3f1d5c" />
-          <text x="444" y="236" fontSize="11.5" fill="#e2e8f0" fontFamily="Geist, sans-serif">
+          <text x="444" y="236" fontSize="14" fill="#e2e8f0" fontFamily="Geist, sans-serif">
             ⚔️ {winsVsHigherRated} wins vs higher-rated
           </text>
           <line x1="444" y1="246" x2="616" y2="246" stroke="#3f1d5c" />
-          <text x="444" y="274" fontSize="11.5" fill="#e2e8f0" fontFamily="Geist, sans-serif">
+          <text x="444" y="274" fontSize="14" fill="#e2e8f0" fontFamily="Geist, sans-serif">
             🎾 {totalMatches} matches played
           </text>
 
@@ -492,7 +492,7 @@ export default function PlayerStatsCard({
           <text
             x="530"
             y="314"
-            fontSize="10.5"
+            fontSize="12"
             fontWeight="800"
             fill={palette.accent}
             textAnchor="middle"
