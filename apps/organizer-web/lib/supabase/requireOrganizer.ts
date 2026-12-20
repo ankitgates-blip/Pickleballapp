@@ -1,18 +1,24 @@
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 
 type Organizer = { id: string; name: string };
 type Role = 'owner' | 'guest';
 
-export async function requireOrganizer(): Promise<{
+// Wrapped in React's cache() so that if a page and its components both call this
+// during one render, the auth check and membership lookup only run once.
+export const requireOrganizer = cache(async function requireOrganizer(): Promise<{
   supabase: Awaited<ReturnType<typeof createClient>>;
   organizer: Organizer;
   role: Role;
 }> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() verifies the session JWT locally (with the project's cached public
+  // signing key) rather than a network call to Supabase Auth on every page load and
+  // every action, which getUser() did. If the project still uses the legacy
+  // shared-secret JWT key, getClaims() transparently falls back to getUser().
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const user = claimsData?.claims?.sub ? { id: claimsData.claims.sub } : null;
 
   if (!user) {
     redirect('/login');
@@ -58,7 +64,7 @@ export async function requireOrganizer(): Promise<{
     organizer: organizerRow as Organizer,
     role: membership!.role as Role,
   };
-}
+});
 
 export async function requireOwner() {
   const result = await requireOrganizer();

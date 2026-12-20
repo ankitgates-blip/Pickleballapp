@@ -45,12 +45,31 @@ export default async function PersonDetailPage({
   const { id } = await params;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: person } = await supabase
-    .from('people')
-    .select('id, name, nickname, handedness, age, playing_style, paddle_brand, signature_shot, photo_url, strengths, player_number')
-    .eq('id', id)
-    .eq('organizer_id', organizer.id)
-    .single();
+  // Everything on this page only depends on the organizer and the person id, so
+  // fetch it all in one parallel batch instead of one round trip after another.
+  const [{ data: person }, { data: tournaments }, { data: allPeople }, { data: potmRows }] = await Promise.all([
+    supabase
+      .from('people')
+      .select('id, name, nickname, handedness, age, playing_style, paddle_brand, signature_shot, photo_url, strengths, player_number')
+      .eq('id', id)
+      .eq('organizer_id', organizer.id)
+      .single(),
+    supabase
+      .from('tournaments')
+      .select('id, name, date, format, timeslot, completed_at, venues(name)')
+      .eq('organizer_id', organizer.id),
+    // Ordered by signup so the same rows also give this person's signup rank below.
+    supabase
+      .from('people')
+      .select('id, name')
+      .eq('organizer_id', organizer.id)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('player_of_the_month')
+      .select('id')
+      .eq('person_id', id)
+      .limit(1),
+  ]);
 
   if (!person) {
     return (
@@ -59,11 +78,6 @@ export default async function PersonDetailPage({
       </OrganizerShell>
     );
   }
-
-  const { data: tournaments } = await supabase
-    .from('tournaments')
-    .select('id, name, date, format, timeslot, completed_at, venues(name)')
-    .eq('organizer_id', organizer.id);
 
   const tournamentIds = (tournaments ?? []).map((t) => t.id);
   const tournamentDateById = new Map((tournaments ?? []).map((t) => [t.id, t.date]));
@@ -78,36 +92,28 @@ export default async function PersonDetailPage({
     })
   );
 
-  const { data: players } = tournamentIds.length
-    ? await supabase
-        .from('players')
-        .select('id, tournament_id, person_id')
-        .in('tournament_id', tournamentIds)
-    : { data: [] };
-
-  const { data: teamsRaw } = tournamentIds.length
-    ? await supabase
-        .from('teams')
-        .select('id, tournament_id, player_1_id, player_2_id')
-        .in('tournament_id', tournamentIds)
-    : { data: [] };
-
-  const { data: matchesRaw } = tournamentIds.length
-    ? await supabase
-        .from('matches')
-        .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
-        .in('tournament_id', tournamentIds)
-    : { data: [] };
+  const [{ data: players }, { data: teamsRaw }, { data: matchesRaw }] = tournamentIds.length
+    ? await Promise.all([
+        supabase
+          .from('players')
+          .select('id, tournament_id, person_id')
+          .in('tournament_id', tournamentIds),
+        supabase
+          .from('teams')
+          .select('id, tournament_id, player_1_id, player_2_id')
+          .in('tournament_id', tournamentIds),
+        supabase
+          .from('matches')
+          .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
+          .in('tournament_id', tournamentIds),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }];
 
   const personIdByPlayerId = new Map(
     (players ?? []).map((p) => [p.id, p.person_id as string | null])
   );
   const personNameById = new Map<string, string>();
   // Only need names for people who appear as opponents/partners; fetch once for this organizer.
-  const { data: allPeople } = await supabase
-    .from('people')
-    .select('id, name')
-    .eq('organizer_id', organizer.id);
   for (const p of allPeople ?? []) {
     personNameById.set(p.id, p.name);
   }
@@ -256,19 +262,9 @@ export default async function PersonDetailPage({
     return partnerPercentage !== null && partnerPercentage !== undefined && partnerPercentage < stats.winPercentage - MENTOR_GAP;
   });
 
-  const { data: allPeopleOrdered } = await supabase
-    .from('people')
-    .select('id')
-    .eq('organizer_id', organizer.id)
-    .order('created_at', { ascending: true });
-  const signupRankIndex = (allPeopleOrdered ?? []).findIndex((p) => p.id === person.id);
+  const signupRankIndex = (allPeople ?? []).findIndex((p) => p.id === person.id);
   const signupRank = signupRankIndex === -1 ? null : signupRankIndex + 1;
 
-  const { data: potmRows } = await supabase
-    .from('player_of_the_month')
-    .select('id')
-    .eq('person_id', person.id)
-    .limit(1);
   const wasEverPlayerOfTheMonth = (potmRows ?? []).length > 0;
 
   // Total Points (lib/stats/points.ts) is scoped to Custom League/League + Playoffs and

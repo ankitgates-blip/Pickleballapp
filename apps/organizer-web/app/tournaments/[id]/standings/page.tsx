@@ -98,11 +98,31 @@ export default async function StandingsPage({
   const { id } = await params;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: tournament } = await supabase
-    .from('tournaments')
-    .select('name, date, format, venues(name)')
-    .eq('id', id)
-    .single();
+  // These reads are independent, so they go out in one parallel batch
+  // instead of one round trip after another.
+  const [{ data: tournament }, { data: teams }, { data: players }, { data: matches }, { data: allPeople }] = await Promise.all([
+    supabase
+      .from('tournaments')
+      .select('name, date, format, venues(name)')
+      .eq('id', id)
+      .single(),
+    supabase
+      .from('teams')
+      .select('id, player_1_id, player_2_id')
+      .eq('tournament_id', id),
+    supabase
+      .from('players')
+      .select('id, name, person_id')
+      .eq('tournament_id', id),
+    supabase
+      .from('matches')
+      .select('team_a_id, team_b_id, score_a, score_b, status, court')
+      .eq('tournament_id', id),
+    supabase
+      .from('people')
+      .select('id, photo_url')
+      .eq('organizer_id', organizer.id),
+  ]);
 
   const isLadderFormat = isLadderFormatCheck(tournament?.format ?? '');
   const isIndividualFormat = usesIndividualStandings(tournament?.format ?? '');
@@ -110,25 +130,6 @@ export default async function StandingsPage({
   const venue = tournament?.venues as { name: string } | { name: string }[] | null;
   const venueName = Array.isArray(venue) ? (venue[0]?.name ?? 'Pickleturf') : (venue?.name ?? 'Pickleturf');
 
-  const { data: teams } = await supabase
-    .from('teams')
-    .select('id, player_1_id, player_2_id')
-    .eq('tournament_id', id);
-
-  const { data: players } = await supabase
-    .from('players')
-    .select('id, name, person_id')
-    .eq('tournament_id', id);
-
-  const { data: matches } = await supabase
-    .from('matches')
-    .select('team_a_id, team_b_id, score_a, score_b, status, court')
-    .eq('tournament_id', id);
-
-  const { data: allPeople } = await supabase
-    .from('people')
-    .select('id, photo_url')
-    .eq('organizer_id', organizer.id);
   const photoUrlByPersonId = new Map((allPeople ?? []).map((p) => [p.id, p.photo_url as string | null]));
   const personIdByPlayerId = new Map((players ?? []).map((p) => [p.id, p.person_id as string | null]));
   const photoUrlForPlayerId = (playerId: string): string | null => {

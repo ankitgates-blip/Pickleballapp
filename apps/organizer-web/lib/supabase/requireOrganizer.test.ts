@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const mockGetUser = vi.fn();
+const mockGetClaims = vi.fn();
 const mockSingle = vi.fn();
 const mockFrom = vi.fn();
 const mockSelect = vi.fn();
@@ -9,7 +9,7 @@ const mockRpc = vi.fn();
 
 vi.mock('./server', () => ({
   createClient: vi.fn(async () => ({
-    auth: { getUser: mockGetUser },
+    auth: { getClaims: mockGetClaims },
     from: mockFrom,
     rpc: mockRpc,
   })),
@@ -18,7 +18,7 @@ vi.mock('./server', () => ({
 import { requireOrganizer, requireOwner } from './requireOrganizer';
 
 beforeEach(() => {
-  mockGetUser.mockReset();
+  mockGetClaims.mockReset();
   mockSingle.mockReset();
   mockFrom.mockReset();
   mockSelect.mockReset();
@@ -34,12 +34,12 @@ beforeEach(() => {
 
 describe('requireOrganizer', () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
+    mockGetClaims.mockReset();
     mockSingle.mockReset();
   });
 
   it('returns the organizer and role for an owner', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-1' } }, error: null });
     mockSingle.mockResolvedValue({
       data: { role: 'owner', organizers: { id: 'org-1', name: 'Ankit' } },
       error: null,
@@ -57,7 +57,7 @@ describe('requireOrganizer', () => {
   });
 
   it('returns the organizer and role for a guest', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-2' } }, error: null });
     mockSingle.mockResolvedValue({
       data: { role: 'guest', organizers: { id: 'org-1', name: 'Ankit' } },
       error: null,
@@ -70,7 +70,7 @@ describe('requireOrganizer', () => {
   });
 
   it('handles the embedded organizers relation coming back as an array', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-3' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-3' } }, error: null });
     mockSingle.mockResolvedValue({
       data: { role: 'owner', organizers: [{ id: 'org-2', name: 'Other' }] },
       error: null,
@@ -82,7 +82,7 @@ describe('requireOrganizer', () => {
   });
 
   it('falls back to claiming a pending guest invite when no membership is found, then retries once', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-4' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-4' } }, error: null });
     mockSingle
       .mockResolvedValueOnce({ data: null, error: { message: 'not found' } })
       .mockResolvedValueOnce({
@@ -98,7 +98,7 @@ describe('requireOrganizer', () => {
   });
 
   it('still redirects to /login when the retry finds no invite either', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-5' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-5' } }, error: null });
     mockSingle
       .mockResolvedValueOnce({ data: null, error: { message: 'not found' } })
       .mockResolvedValueOnce({ data: null, error: { message: 'not found' } });
@@ -111,12 +111,12 @@ describe('requireOrganizer', () => {
 
 describe('requireOwner', () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
+    mockGetClaims.mockReset();
     mockSingle.mockReset();
   });
 
   it('returns the result unchanged when the caller is the owner', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-1' } }, error: null });
     mockSingle.mockResolvedValue({
       data: { role: 'owner', organizers: { id: 'org-1', name: 'Ankit' } },
       error: null,
@@ -129,7 +129,7 @@ describe('requireOwner', () => {
   });
 
   it('throws a clear error when the caller is a guest', async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-2' } } });
+    mockGetClaims.mockResolvedValue({ data: { claims: { sub: 'user-2' } }, error: null });
     mockSingle.mockResolvedValue({
       data: { role: 'guest', organizers: { id: 'org-1', name: 'Ankit' } },
       error: null,

@@ -7,7 +7,7 @@ import { pairTeam, shuffleRemaining, removeTeam } from './actions';
 import ThreatBadge from '@/app/components/ThreatBadge';
 import PersonAvatar from '@/app/components/PersonAvatar';
 import SaveButton from '@/app/components/SaveButton';
-import { buildWinPercentageByPersonId } from '@/lib/stats/buildWinPercentageByPersonId';
+import { fetchOrganizerWinData, winPercentagesFromWinData } from '@/lib/stats/buildWinPercentageByPersonId';
 import AlertBanner from '@/app/components/AlertBanner';
 
 const LEAGUE_PLAYOFFS_TEAM_CAP = 8;
@@ -20,11 +20,41 @@ export default async function TeamsPage({
   const { id } = await params;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: tournament } = await supabase
-    .from('tournaments')
-    .select('name, date, format, venues(name)')
-    .eq('id', id)
-    .single();
+  // All of this page's reads are independent, so they go out in one parallel batch
+  // instead of one round trip after another.
+  const [
+    { data: tournament },
+    { data: players },
+    { data: teams },
+    { data: allPeople },
+    { count: leagueMatchCount },
+    winData,
+  ] = await Promise.all([
+    supabase
+      .from('tournaments')
+      .select('name, date, format, venues(name)')
+      .eq('id', id)
+      .single(),
+    supabase
+      .from('players')
+      .select('id, name, person_id')
+      .eq('tournament_id', id)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('teams')
+      .select('id, player_1_id, player_2_id, is_ad_hoc')
+      .eq('tournament_id', id),
+    supabase
+      .from('people')
+      .select('id, photo_url')
+      .eq('organizer_id', organizer.id),
+    supabase
+      .from('matches')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', id)
+      .eq('stage', 'league'),
+    fetchOrganizerWinData(supabase, organizer.id),
+  ]);
 
   const isLeaguePlayoffs = tournament?.format === 'league_playoffs';
   const isAutoPaired = isIndividualFormat(tournament?.format ?? '');
@@ -32,36 +62,14 @@ export default async function TeamsPage({
   const venue = tournament?.venues as { name: string } | { name: string }[] | null;
   const venueName = Array.isArray(venue) ? (venue[0]?.name ?? 'Pickleturf') : (venue?.name ?? 'Pickleturf');
 
-  const { data: players } = await supabase
-    .from('players')
-    .select('id, name, person_id')
-    .eq('tournament_id', id)
-    .order('created_at', { ascending: true });
-
-  const { data: teams } = await supabase
-    .from('teams')
-    .select('id, player_1_id, player_2_id, is_ad_hoc')
-    .eq('tournament_id', id);
-
   const fixedTeams = (teams ?? []).filter((t) => !t.is_ad_hoc);
 
-  const winPercentageByPersonId = await buildWinPercentageByPersonId(
-    supabase,
-    organizer.id,
+  const winPercentageByPersonId = winPercentagesFromWinData(
+    winData,
     (players ?? []).map((p) => p.person_id)
   );
 
-  const { data: allPeople } = await supabase
-    .from('people')
-    .select('id, photo_url')
-    .eq('organizer_id', organizer.id);
   const photoUrlByPersonId = new Map((allPeople ?? []).map((p) => [p.id, p.photo_url as string | null]));
-
-  const { count: leagueMatchCount } = await supabase
-    .from('matches')
-    .select('id', { count: 'exact', head: true })
-    .eq('tournament_id', id)
-    .eq('stage', 'league');
 
   const hasLeagueMatches = (leagueMatchCount ?? 0) > 0;
 

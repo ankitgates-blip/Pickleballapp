@@ -12,7 +12,7 @@ import { isRosterFull } from '@/lib/tournament/capacity';
 import AlertBanner from '@/app/components/AlertBanner';
 import ThreatBadge from '@/app/components/ThreatBadge';
 import PersonAvatar from '@/app/components/PersonAvatar';
-import { buildWinPercentageByPersonId } from '@/lib/stats/buildWinPercentageByPersonId';
+import { fetchOrganizerWinData, winPercentagesFromWinData } from '@/lib/stats/buildWinPercentageByPersonId';
 import SaveButton from '@/app/components/SaveButton';
 import CopyLinkButton from '../standings/CopyLinkButton';
 import ShareRosterButton from './ShareRosterButton';
@@ -39,11 +39,36 @@ export default async function RosterPage({
   const { pendingNames } = await searchParams;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: tournament } = await supabase
-    .from('tournaments')
-    .select('name, date, format, completed_at, venue_id, timeslot, max_players, venues(name, contact_info)')
-    .eq('id', id)
-    .single();
+  // Every read on this page is independent of the others, so they all go out in one
+  // parallel batch (the organizer-wide win-rate history included) instead of one
+  // round trip after another.
+  const [
+    { data: tournament },
+    { data: venues },
+    { data: players },
+    { data: teamsRaw },
+    { data: allPeople },
+    winData,
+  ] = await Promise.all([
+    supabase
+      .from('tournaments')
+      .select('name, date, format, completed_at, venue_id, timeslot, max_players, venues(name, contact_info)')
+      .eq('id', id)
+      .single(),
+    supabase.from('venues').select('id, name').order('name'),
+    supabase
+      .from('players')
+      .select('id, name, person_id')
+      .eq('tournament_id', id)
+      .order('created_at', { ascending: true }),
+    supabase.from('teams').select('player_1_id, player_2_id').eq('tournament_id', id),
+    supabase
+      .from('people')
+      .select('id, name, photo_url')
+      .eq('organizer_id', organizer.id)
+      .order('name', { ascending: true }),
+    fetchOrganizerWinData(supabase, organizer.id),
+  ]);
 
   const isCompleted = Boolean(tournament?.completed_at);
 
@@ -55,32 +80,14 @@ export default async function RosterPage({
   const venueContactInfo = Array.isArray(venue) ? (venue[0]?.contact_info ?? null) : (venue?.contact_info ?? null);
 
   const isIndividual = isIndividualFormat(tournament?.format ?? '');
-
-  const { data: venues } = await supabase.from('venues').select('id, name').order('name');
-
-  const { data: players } = await supabase
-    .from('players')
-    .select('id, name, person_id')
-    .eq('tournament_id', id)
-    .order('created_at', { ascending: true });
+  const teams = isIndividual ? [] : (teamsRaw ?? []);
 
   const rosterFull = isRosterFull(tournament?.max_players ?? null, (players ?? []).length);
 
-  const winPercentageByPersonId = await buildWinPercentageByPersonId(
-    supabase,
-    organizer.id,
+  const winPercentageByPersonId = winPercentagesFromWinData(
+    winData,
     (players ?? []).map((p) => p.person_id)
   );
-
-  const { data: teams } = !isIndividual
-    ? await supabase.from('teams').select('player_1_id, player_2_id').eq('tournament_id', id)
-    : { data: [] };
-
-  const { data: allPeople } = await supabase
-    .from('people')
-    .select('id, name, photo_url')
-    .eq('organizer_id', organizer.id)
-    .order('name', { ascending: true });
 
   const photoUrlByPersonId = new Map((allPeople ?? []).map((p) => [p.id, p.photo_url as string | null]));
 

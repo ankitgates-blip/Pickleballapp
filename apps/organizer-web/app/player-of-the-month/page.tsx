@@ -10,7 +10,7 @@ import { longestWinStreak } from '@/lib/stats/winStreak';
 import { winsInLastN } from '@/lib/stats/winsInLastN';
 import { winsVsHigherRated } from '@/lib/stats/winsVsHigherRated';
 import { starRating } from '@/lib/stats/starRating';
-import { buildWinPercentageByPersonId } from '@/lib/stats/buildWinPercentageByPersonId';
+import { fetchOrganizerWinData, winPercentagesFromWinData } from '@/lib/stats/buildWinPercentageByPersonId';
 import { computePointsLeaderboard, POINTS_SYSTEM_START_DATE, type PointsTournament } from '@/lib/stats/points';
 import { assignRanksWithTies } from '@/lib/stats/rankWithTies';
 import { monthDateRange } from '@/lib/stats/monthRange';
@@ -30,9 +30,18 @@ const MONTH_NAMES = [
 export default async function PlayerOfTheMonthPage() {
   const { supabase, organizer, role } = await requireOrganizer();
 
-  await lockMissingPlayerOfTheMonthWinners(supabase, organizer.id);
-
-  const { data: venues } = await supabase.from('venues').select('id, name').order('name');
+  // Locking last month's winners, and the venue/people/win-rate reads, don't depend on
+  // each other, so they all run in parallel. (Only the per-venue winner lookups further
+  // down need the lock to have finished, and they run after this batch.)
+  const [, { data: venues }, { data: people }, winData] = await Promise.all([
+    lockMissingPlayerOfTheMonthWinners(supabase, organizer.id),
+    supabase.from('venues').select('id, name').order('name'),
+    supabase
+      .from('people')
+      .select('id, name, nickname, photo_url, signature_shot')
+      .eq('organizer_id', organizer.id),
+    fetchOrganizerWinData(supabase, organizer.id),
+  ]);
 
   const today = new Date();
   const currentYear = today.getUTCFullYear();
@@ -55,10 +64,6 @@ export default async function PlayerOfTheMonthPage() {
     year: 'numeric',
   });
 
-  const { data: people } = await supabase
-    .from('people')
-    .select('id, name, nickname, photo_url, signature_shot')
-    .eq('organizer_id', organizer.id);
   const personById = new Map((people ?? []).map((p) => [p.id, p]));
 
   // Same emoji+skillName lookup the Player Stats Card on the profile page uses --
@@ -73,12 +78,10 @@ export default async function PlayerOfTheMonthPage() {
   // All-time win percentage per person, for winsVsHigherRated -- deliberately global
   // (not month-scoped), matching how the all-time Player Stats Card already judges
   // "was this opponent higher-rated" using each opponent's overall win rate, not just
-  // their form within the same narrow window being displayed. buildWinPercentageByPersonId
-  // does its own querying internally (organizer-scoped across every tournament) -- it
-  // takes the organizer id and the list of person ids to compute for, not raw match data.
-  const winPercentageByPersonId = await buildWinPercentageByPersonId(
-    supabase,
-    organizer.id,
+  // their form within the same narrow window being displayed. The organizer-wide match
+  // history it's computed from (winData) was fetched in the batch at the top.
+  const winPercentageByPersonId = winPercentagesFromWinData(
+    winData,
     (people ?? []).map((p) => p.id)
   );
 
@@ -107,18 +110,20 @@ export default async function PlayerOfTheMonthPage() {
     const tournamentIds = tournaments.map((t) => t.id);
     const tournamentDateById = new Map(tournaments.map((t) => [t.id, t.date]));
 
-    const { data: teamsRaw } = await supabase
-      .from('teams')
-      .select('id, tournament_id, player_1_id, player_2_id')
-      .in('tournament_id', tournamentIds);
-    const { data: playersRaw } = await supabase
-      .from('players')
-      .select('id, tournament_id, person_id')
-      .in('tournament_id', tournamentIds);
-    const { data: matchesRaw } = await supabase
-      .from('matches')
-      .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
-      .in('tournament_id', tournamentIds);
+    const [{ data: teamsRaw }, { data: playersRaw }, { data: matchesRaw }] = await Promise.all([
+      supabase
+        .from('teams')
+        .select('id, tournament_id, player_1_id, player_2_id')
+        .in('tournament_id', tournamentIds),
+      supabase
+        .from('players')
+        .select('id, tournament_id, person_id')
+        .in('tournament_id', tournamentIds),
+      supabase
+        .from('matches')
+        .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
+        .in('tournament_id', tournamentIds),
+    ]);
 
     const personIdByPlayerId = new Map((playersRaw ?? []).map((p) => [p.id, p.person_id as string | null]));
 
@@ -183,6 +188,10 @@ export default async function PlayerOfTheMonthPage() {
 
   const venueSections = await Promise.all(
     (venues ?? []).map(async (venue) => {
+      // The current month's race doesn't depend on last month's winner, so start
+      // fetching it now and await it only once it's needed below.
+      const currentMonthDataPromise = fetchMonthData(venue.id, venue.name, currentYear, currentMonth);
+
       const { data: lastMonthRow } = await supabase
         .from('player_of_the_month')
         .select('person_id, match_wins, league_wins, win_percentage, matches_played')
@@ -213,7 +222,7 @@ export default async function PlayerOfTheMonthPage() {
         teams: currentTeams,
         leagueWinsByPersonId: currentLeagueWins,
         pointsTournaments: currentPointsTournaments,
-      } = await fetchMonthData(venue.id, venue.name, currentYear, currentMonth);
+      } = await currentMonthDataPromise;
       // computePointsLeaderboard itself clamps to POINTS_SYSTEM_START_DATE, so this is
       // a no-op (empty leaderboard) if the current month is somehow before that.
       const currentPoints = computePointsLeaderboard({

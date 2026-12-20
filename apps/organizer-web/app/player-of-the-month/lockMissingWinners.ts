@@ -34,7 +34,10 @@ export async function lockMissingPlayerOfTheMonthWinners(
   const todayYear = today.getUTCFullYear();
   const todayMonth = today.getUTCMonth() + 1;
 
-  for (const venue of venues) {
+  // Each venue's months are checked independently of every other venue's, so the
+  // venues run in parallel. Within one venue the months still go strictly in order
+  // (see the break-on-error note below).
+  await Promise.all(venues.map(async (venue) => {
     const { data: latestChecked } = await supabase
       .from('player_of_the_month')
       .select('year, month')
@@ -60,7 +63,7 @@ export async function lockMissingPlayerOfTheMonthWinners(
         .order('date', { ascending: true })
         .limit(1)
         .maybeSingle();
-      if (!earliestTournament) continue; // no tournaments ever at this venue -- nothing to check
+      if (!earliestTournament) return; // no tournaments ever at this venue -- nothing to check
       const [y, m] = earliestTournament.date.split('-').map(Number);
       startYear = y;
       startMonth = m;
@@ -105,18 +108,20 @@ export async function lockMissingPlayerOfTheMonthWinners(
       const tournamentIds = tournaments.map((t) => t.id);
       const tournamentDateById = new Map(tournaments.map((t) => [t.id, t.date]));
 
-      const { data: teamsRaw } = await supabase
-        .from('teams')
-        .select('id, tournament_id, player_1_id, player_2_id')
-        .in('tournament_id', tournamentIds);
-      const { data: playersRaw } = await supabase
-        .from('players')
-        .select('id, tournament_id, person_id')
-        .in('tournament_id', tournamentIds);
-      const { data: matchesRaw } = await supabase
-        .from('matches')
-        .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
-        .in('tournament_id', tournamentIds);
+      const [{ data: teamsRaw }, { data: playersRaw }, { data: matchesRaw }] = await Promise.all([
+        supabase
+          .from('teams')
+          .select('id, tournament_id, player_1_id, player_2_id')
+          .in('tournament_id', tournamentIds),
+        supabase
+          .from('players')
+          .select('id, tournament_id, person_id')
+          .in('tournament_id', tournamentIds),
+        supabase
+          .from('matches')
+          .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
+          .in('tournament_id', tournamentIds),
+      ]);
 
       const personIdByPlayerId = new Map((playersRaw ?? []).map((p) => [p.id, p.person_id as string | null]));
 
@@ -211,5 +216,5 @@ export async function lockMissingPlayerOfTheMonthWinners(
         break;
       }
     }
-  }
+  }));
 }

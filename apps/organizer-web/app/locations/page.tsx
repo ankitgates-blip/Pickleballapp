@@ -43,43 +43,41 @@ export default async function LocationsPage({
   const { month } = await searchParams;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: venues } = await supabase.from('venues').select('id, name').order('name');
-
-  const { data: tournaments } = await supabase
-    .from('tournaments')
-    .select('id, date, venue_id, format, completed_at')
-    .eq('organizer_id', organizer.id);
-
-  const { data: people } = await supabase
-    .from('people')
-    .select('id, name')
-    .eq('organizer_id', organizer.id);
+  // These reads are independent, so they go out in one parallel batch
+  // instead of one round trip after another.
+  const [{ data: venues }, { data: tournaments }, { data: people }] = await Promise.all([
+    supabase.from('venues').select('id, name').order('name'),
+    supabase
+      .from('tournaments')
+      .select('id, date, venue_id, format, completed_at')
+      .eq('organizer_id', organizer.id),
+    supabase
+      .from('people')
+      .select('id, name')
+      .eq('organizer_id', organizer.id),
+  ]);
 
   const personNameById = new Map((people ?? []).map((p) => [p.id, p.name]));
 
   const tournamentIds = (tournaments ?? []).map((t) => t.id);
   const tournamentDateById = new Map((tournaments ?? []).map((t) => [t.id, t.date]));
 
-  const { data: players } = tournamentIds.length
-    ? await supabase
-        .from('players')
-        .select('id, tournament_id, person_id')
-        .in('tournament_id', tournamentIds)
-    : { data: [] };
-
-  const { data: teamsRaw } = tournamentIds.length
-    ? await supabase
-        .from('teams')
-        .select('id, tournament_id, player_1_id, player_2_id')
-        .in('tournament_id', tournamentIds)
-    : { data: [] };
-
-  const { data: matchesRaw } = tournamentIds.length
-    ? await supabase
-        .from('matches')
-        .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
-        .in('tournament_id', tournamentIds)
-    : { data: [] };
+  const [{ data: players }, { data: teamsRaw }, { data: matchesRaw }] = tournamentIds.length
+    ? await Promise.all([
+        supabase
+          .from('players')
+          .select('id, tournament_id, person_id')
+          .in('tournament_id', tournamentIds),
+        supabase
+          .from('teams')
+          .select('id, tournament_id, player_1_id, player_2_id')
+          .in('tournament_id', tournamentIds),
+        supabase
+          .from('matches')
+          .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
+          .in('tournament_id', tournamentIds),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }];
 
   const tournamentById = new Map((tournaments ?? []).map((t) => [t.id, t]));
 

@@ -14,16 +14,19 @@ export default async function LeagueRsvpList({
 }) {
   const supabase = await createClient();
 
-  const { data: people } = await supabase
-    .from('people')
-    .select('id, name')
-    .eq('organizer_id', organizerId)
-    .order('name', { ascending: true });
-
-  const { data: rsvps } = await supabase
-    .from('league_rsvps')
-    .select('person_id, status, responded_at')
-    .eq('tournament_id', tournamentId);
+  // These reads are independent, so they go out in one parallel batch
+  // instead of one round trip after another.
+  const [{ data: people }, { data: rsvps }] = await Promise.all([
+    supabase
+      .from('people')
+      .select('id, name')
+      .eq('organizer_id', organizerId)
+      .order('name', { ascending: true }),
+    supabase
+      .from('league_rsvps')
+      .select('person_id, status, responded_at')
+      .eq('tournament_id', tournamentId),
+  ]);
 
   const rsvpByPersonId = new Map((rsvps ?? []).map((r) => [r.person_id, r]));
 

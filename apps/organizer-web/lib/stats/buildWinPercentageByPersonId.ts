@@ -15,15 +15,15 @@ type SupabaseLike = {
   from: (table: string) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
 };
 
-// Roster and Teams pages both need each rostered player's OVERALL win percentage
-// (across every tournament with this organizer, not just the current one) to feed
-// ThreatBadge -- previously ~65 lines of identical query/mapping code duplicated
-// in both pages. Centralized here instead.
-export async function buildWinPercentageByPersonId(
+export type OrganizerWinData = { allTeams: RawTeam[]; allCompleteMatches: RawMatch[] };
+
+// Fetches every team/player/match for the organizer. Split out from the per-person
+// computation so pages can start this fetch at the same time as their own queries
+// instead of waiting for them to finish first.
+export async function fetchOrganizerWinData(
   supabase: SupabaseLike,
-  organizerId: string,
-  personIds: (string | null)[]
-): Promise<Map<string, number | null>> {
+  organizerId: string
+): Promise<OrganizerWinData> {
   const { data: allTournaments } = await supabase
     .from('tournaments')
     .select('id')
@@ -31,23 +31,20 @@ export async function buildWinPercentageByPersonId(
 
   const allTournamentIds = (allTournaments ?? []).map((t: { id: string }) => t.id);
 
-  const { data: allTeamsRaw } = allTournamentIds.length
-    ? await supabase
-        .from('teams')
-        .select('id, player_1_id, player_2_id')
-        .in('tournament_id', allTournamentIds)
-    : { data: [] };
-
-  const { data: allPlayersRaw } = allTournamentIds.length
-    ? await supabase.from('players').select('id, person_id').in('tournament_id', allTournamentIds)
-    : { data: [] };
-
-  const { data: allMatchesRaw } = allTournamentIds.length
-    ? await supabase
-        .from('matches')
-        .select('tournament_id, team_a_id, team_b_id, score_a, score_b, status')
-        .in('tournament_id', allTournamentIds)
-    : { data: [] };
+  // Independent reads: send them together rather than one after another.
+  const [{ data: allTeamsRaw }, { data: allPlayersRaw }, { data: allMatchesRaw }] = allTournamentIds.length
+    ? await Promise.all([
+        supabase
+          .from('teams')
+          .select('id, player_1_id, player_2_id')
+          .in('tournament_id', allTournamentIds),
+        supabase.from('players').select('id, person_id').in('tournament_id', allTournamentIds),
+        supabase
+          .from('matches')
+          .select('tournament_id, team_a_id, team_b_id, score_a, score_b, status')
+          .in('tournament_id', allTournamentIds),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }];
 
   const personIdByAllPlayerId = new Map(
     (allPlayersRaw ?? []).map((p: { id: string; person_id: string | null }) => [p.id, p.person_id])
@@ -89,6 +86,13 @@ export async function buildWinPercentageByPersonId(
       })
     );
 
+  return { allTeams, allCompleteMatches };
+}
+
+export function winPercentagesFromWinData(
+  { allTeams, allCompleteMatches }: OrganizerWinData,
+  personIds: (string | null)[]
+): Map<string, number | null> {
   const winPercentageByPersonId = new Map<string, number | null>();
   for (const personId of personIds) {
     if (!personId || winPercentageByPersonId.has(personId)) continue;
@@ -100,4 +104,16 @@ export async function buildWinPercentageByPersonId(
   }
 
   return winPercentageByPersonId;
+}
+
+// Roster and Teams pages both need each rostered player's OVERALL win percentage
+// (across every tournament with this organizer, not just the current one) to feed
+// ThreatBadge -- previously ~65 lines of identical query/mapping code duplicated
+// in both pages. Centralized here instead.
+export async function buildWinPercentageByPersonId(
+  supabase: SupabaseLike,
+  organizerId: string,
+  personIds: (string | null)[]
+): Promise<Map<string, number | null>> {
+  return winPercentagesFromWinData(await fetchOrganizerWinData(supabase, organizerId), personIds);
 }

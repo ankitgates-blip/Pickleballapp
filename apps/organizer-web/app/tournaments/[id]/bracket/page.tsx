@@ -32,13 +32,39 @@ export default async function BracketPage({
   const { id } = await params;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: tournament } = await supabase
-    .from('tournaments')
-    .select(
-      'name, date, timeslot, format, popcorn_rounds, gauntlet_rounds, claim_the_throne_rounds, up_and_down_the_river_rounds, league_playoffs_rounds, custom_rounds, completed_at, results_unlocked_at, venues(name)'
-    )
-    .eq('id', id)
-    .single();
+  // The tournament, its teams, players and matches are independent reads, so they
+  // go out together in one parallel batch rather than four back-to-back round trips.
+  const [{ data: tournament }, { data: teams }, { data: players }, { data: matches }] = await Promise.all([
+    supabase
+      .from('tournaments')
+      .select(
+        'name, date, timeslot, format, popcorn_rounds, gauntlet_rounds, claim_the_throne_rounds, up_and_down_the_river_rounds, league_playoffs_rounds, custom_rounds, completed_at, results_unlocked_at, venues(name)'
+      )
+      .eq('id', id)
+      .single(),
+    supabase
+      .from('teams')
+      .select('id, player_1_id, player_2_id, is_ad_hoc')
+      .eq('tournament_id', id),
+    supabase
+      .from('players')
+      .select('id, name')
+      .eq('tournament_id', id),
+    supabase
+      .from('matches')
+      .select('id, round, stage, team_a_id, team_b_id, score_a, score_b, status, court')
+      .eq('tournament_id', id)
+      .order('round', { ascending: true })
+      // Not created_at: every match in a round is inserted via one batch .insert() call,
+      // so they all share the exact same created_at (Postgres evaluates now() once per
+      // statement) -- it's a no-op tiebreaker, leaving ties to Postgres's unspecified scan
+      // order, which can shift after an UPDATE (e.g. entering a score) rewrites a row's
+      // physical location. court is assigned once at generation time and never touched by
+      // scoring, so it's a genuinely stable secondary sort; id is a final tiebreaker for
+      // the rare round with more simultaneous matches than physical courts (court wraps).
+      .order('court', { ascending: true })
+      .order('id', { ascending: true }),
+  ]);
 
   const format = tournament?.format ?? 'round_robin';
   const isRoundRobin = format === 'round_robin';
@@ -64,17 +90,7 @@ export default async function BracketPage({
   const venue = tournament?.venues as { name: string } | { name: string }[] | null;
   const venueName = Array.isArray(venue) ? (venue[0]?.name ?? 'Pickleturf') : (venue?.name ?? 'Pickleturf');
 
-  const { data: teams } = await supabase
-    .from('teams')
-    .select('id, player_1_id, player_2_id, is_ad_hoc')
-    .eq('tournament_id', id);
-
   const fixedTeams = (teams ?? []).filter((t) => !t.is_ad_hoc);
-
-  const { data: players } = await supabase
-    .from('players')
-    .select('id, name')
-    .eq('tournament_id', id);
 
   const playerById = new Map((players ?? []).map((p) => [p.id, p.name]));
   const teamById = new Map(
@@ -86,21 +102,6 @@ export default async function BracketPage({
   const teamPlayerIdsById = new Map(
     (teams ?? []).map((t) => [t.id, [t.player_1_id, t.player_2_id] as [string, string]])
   );
-
-  const { data: matches } = await supabase
-    .from('matches')
-    .select('id, round, stage, team_a_id, team_b_id, score_a, score_b, status, court')
-    .eq('tournament_id', id)
-    .order('round', { ascending: true })
-    // Not created_at: every match in a round is inserted via one batch .insert() call,
-    // so they all share the exact same created_at (Postgres evaluates now() once per
-    // statement) -- it's a no-op tiebreaker, leaving ties to Postgres's unspecified scan
-    // order, which can shift after an UPDATE (e.g. entering a score) rewrites a row's
-    // physical location. court is assigned once at generation time and never touched by
-    // scoring, so it's a genuinely stable secondary sort; id is a final tiebreaker for
-    // the rare round with more simultaneous matches than physical courts (court wraps).
-    .order('court', { ascending: true })
-    .order('id', { ascending: true });
 
   // Custom League has no playoff stage by default, but can generate one (from its
   // fixed teams) the same way League + Playoffs always does -- once it has, its
