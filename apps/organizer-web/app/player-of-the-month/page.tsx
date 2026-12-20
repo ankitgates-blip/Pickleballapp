@@ -10,7 +10,7 @@ import { computeTournamentChampionPersonIds } from '@/lib/tournament/champion';
 import { longestWinStreak } from '@/lib/stats/winStreak';
 import { winsInLastN } from '@/lib/stats/winsInLastN';
 import { winsVsHigherRated } from '@/lib/stats/winsVsHigherRated';
-import { starRating } from '@/lib/stats/starRating';
+import { computeSkillRatings, skillScore, skillStars, START_ELO } from '@/lib/stats/skillRating';
 import { fetchOrganizerWinData, winPercentagesFromWinData } from '@/lib/stats/buildWinPercentageByPersonId';
 import { computePointsLeaderboard, POINTS_SYSTEM_START_DATE, type PointsTournament } from '@/lib/stats/points';
 import { assignRanksWithTies } from '@/lib/stats/rankWithTies';
@@ -82,6 +82,9 @@ export default async function PlayerOfTheMonthPage() {
   // "was this opponent higher-rated" using each opponent's overall win rate, not just
   // their form within the same narrow window being displayed. The organizer-wide match
   // history it's computed from (winData) was fetched in the batch at the top.
+  // Current skill rating from every match with this organizer, shown on the winner's card.
+  const skillByPersonId = computeSkillRatings(winData.allCompleteMatches, winData.allTeams);
+
   const winPercentageByPersonId = winPercentagesFromWinData(
     winData,
     (people ?? []).map((p) => p.id)
@@ -211,10 +214,9 @@ export default async function PlayerOfTheMonthPage() {
       }
       const winnerWins = lastMonthRow?.match_wins ?? 0;
       const winnerLosses = (lastMonthRow?.matches_played ?? 0) - winnerWins;
-      const winnerRating =
-        lastMonthRow?.win_percentage != null
-          ? Math.round((lastMonthRow.win_percentage / 100) * 5 * 100) / 100
-          : 0;
+      const winnerElo = (winnerPerson && skillByPersonId.get(winnerPerson.id)?.elo) || START_ELO;
+      const winnerRating = skillScore(winnerElo);
+      const winnerStars = skillStars(winnerElo);
 
       const {
         matches: currentMatches,
@@ -247,7 +249,7 @@ export default async function PlayerOfTheMonthPage() {
           : rankMonthlyCandidates(currentCandidates)
       ).slice(0, 5);
 
-      return { venue, lastMonthRow, winnerPerson, winnerMatches, winnerWins, winnerLosses, winnerRating, race };
+      return { venue, lastMonthRow, winnerPerson, winnerMatches, winnerWins, winnerLosses, winnerRating, winnerStars, race };
     })
   );
 
@@ -255,7 +257,7 @@ export default async function PlayerOfTheMonthPage() {
     <OrganizerShell organizerName={organizer.name} role={role}>
       <h1 className={`text-2xl ${headingClass} mb-6`}>Player of the Month</h1>
 
-      {venueSections.map(({ venue, lastMonthRow, winnerPerson, winnerMatches, winnerWins, winnerLosses, winnerRating, race }) => (
+      {venueSections.map(({ venue, lastMonthRow, winnerPerson, winnerMatches, winnerWins, winnerLosses, winnerRating, winnerStars, race }) => (
         <div key={venue.id} className="mb-8">
           <h2 className="text-lg font-bold text-page-ink mb-3">{venue.name}</h2>
 
@@ -272,7 +274,7 @@ export default async function PlayerOfTheMonthPage() {
                 playerNumber={null}
                 ageHandednessLabel={null}
                 rating={winnerRating}
-                starCount={starRating(lastMonthRow?.win_percentage ?? 0)}
+                starCount={winnerStars}
                 formPercentage={lastMonthRow?.win_percentage ?? 0}
                 threatPercentage={lastMonthRow?.win_percentage ?? 0}
                 wins={winnerWins}

@@ -23,13 +23,13 @@ import AchievementsGrid from '@/app/components/AchievementsGrid';
 import { winsInLastN } from '@/lib/stats/winsInLastN';
 import { winsVsHigherRated } from '@/lib/stats/winsVsHigherRated';
 import { computePersonStats } from '@/lib/stats/personStats';
-import { starRating, renderStars } from '@/lib/stats/starRating';
+import { renderStars } from '@/lib/stats/starRating';
+import { computeSkillRatings, skillScore, skillStars, skillRatingLabel, isProvisional } from '@/lib/stats/skillRating';
 import {
   buildLocationRows,
   buildPeriodRows,
   buildMatchHistoryRows,
   formatHeadToHead,
-  starRatingLabel,
 } from '@/lib/stats/personStatsExport';
 import SharePlayerStatsButton from './SharePlayerStatsButton';
 import { computeTournamentChampionPersonIds } from '@/lib/tournament/champion';
@@ -203,12 +203,13 @@ export default async function PersonDetailPage({
   const matchImpacts = buildMatchImpacts(stats.matchHistory, stats.winPercentage ?? 0, winPercentageByPersonId);
   const toughestOpponentLabel = formatHeadToHead(stats.toughestOpponent, personNameById);
   const bestPartnerLabel = formatHeadToHead(stats.bestPartner, personNameById);
-  const starLabel = starRatingLabel(stats.winPercentage);
+  const skill = computeSkillRatings(completeMatches, teams).get(person.id);
+  const skillProvisional = isProvisional(skill);
+  const starLabel = skillRatingLabel(skill);
 
   const thisMonthWinPercentage = thisMonthFull?.winPercentage ?? null;
-  const cardRating =
-    stats.winPercentage !== null ? Math.round((stats.winPercentage / 100) * 5 * 100) / 100 : 0;
-  const cardStarCount = starRating(stats.winPercentage ?? 0);
+  const cardRating = skill ? skillScore(skill.elo) : 3;
+  const cardStarCount = skill ? skillStars(skill.elo) : 3;
   const cardFormPercentage = thisMonthWinPercentage ?? stats.winPercentage ?? 0;
   const cardThreatPercentage = stats.winPercentage ?? 0;
   const cardWins = stats.matchHistory.filter((m) => m.won).length;
@@ -393,10 +394,11 @@ export default async function PersonDetailPage({
       <p className="text-sm text-page-ink-muted">
         {stats.winPercentage !== null ? (
           <>
-            Win rate: {stats.winPercentage}%{' '}
-            <span className="text-gold-bright">
-              {renderStars(starRating(stats.winPercentage))}
+            Win rate: {stats.winPercentage}% · Skill {cardRating.toFixed(2)}{' '}
+            <span className="text-gold-bright" title="Skill rating from every match, weighted by who you beat">
+              {renderStars(cardStarCount)}
             </span>
+            {skillProvisional && <span className="text-xs"> (provisional)</span>}
           </>
         ) : (
           'No matches played yet'
@@ -684,10 +686,7 @@ export default async function PersonDetailPage({
                       {l.count} match{l.count === 1 ? '' : 'es'}
                     </span>
                     <span className="stat-num block text-xs text-ink-muted">
-                      {locationWinPercentage}%{' '}
-                      <span className="text-gold-bright">
-                        {renderStars(starRating(locationWinPercentage))}
-                      </span>
+                      {locationWinPercentage}% won
                     </span>
                   </span>
                 </li>

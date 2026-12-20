@@ -5,7 +5,8 @@ import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { buildPersonMatchRecords } from '@/lib/stats/buildPersonMatchRecords';
 import { computePersonStats } from '@/lib/stats/personStats';
-import { starRating, renderStars } from '@/lib/stats/starRating';
+import { renderStars } from '@/lib/stats/starRating';
+import { computeSkillRatings, skillScore, skillStars, isProvisional } from '@/lib/stats/skillRating';
 import { renderTrend, trendColorClass } from '@/lib/stats/trend';
 import { winPercentageFromRecords } from '@/lib/stats/winRate';
 import { buildMatchImpacts } from '@/lib/stats/matchImpact';
@@ -183,6 +184,7 @@ export default async function PublicPersonPage({
   }
 
   const stats = computePersonStats(records, tournamentsWon);
+  const skill = computeSkillRatings(completeMatches, teams).get(person.id);
   const nameFor = (personId: string) => personNameById.get(personId) ?? 'Unknown';
   const matchImpacts = buildMatchImpacts(stats.matchHistory, stats.winPercentage ?? 0, winPercentageByPersonId);
 
@@ -327,10 +329,14 @@ export default async function PublicPersonPage({
           <p className="text-ink-muted text-sm font-medium">
             {stats.winPercentage !== null ? (
               <>
-                Win rate: {stats.winPercentage}%{' '}
-                <span className="text-gold-highlight">
-                  {renderStars(starRating(stats.winPercentage))}
-                </span>
+                Win rate: {stats.winPercentage}%
+                {skill && (
+                  <>
+                    {' '}· Skill {skillScore(skill.elo).toFixed(2)}{' '}
+                    <span className="text-gold-highlight">{renderStars(skillStars(skill.elo))}</span>
+                    {isProvisional(skill) && <span className="text-xs"> (provisional)</span>}
+                  </>
+                )}
               </>
             ) : (
               'No matches played yet'
@@ -398,10 +404,7 @@ export default async function PublicPersonPage({
                         {l.count} match{l.count === 1 ? '' : 'es'}
                       </span>
                       <span className="block text-xs text-ink-muted">
-                        {locationWinPercentage}%{' '}
-                        <span className="text-gold-bright">
-                          {renderStars(starRating(locationWinPercentage))}
-                        </span>
+                        {locationWinPercentage}% won
                       </span>
                     </span>
                   </li>

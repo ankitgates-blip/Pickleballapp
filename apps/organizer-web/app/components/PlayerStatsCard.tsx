@@ -358,7 +358,7 @@ export default function PlayerStatsCard({
             {rating.toFixed(2)}
           </text>
           <text x="77" y="156" fontSize="10" fill="#94a3b8" textAnchor="middle" letterSpacing="1" fontFamily="Oswald, sans-serif">
-            RATING
+            SKILL
           </text>
           <text x="77" y="169" fontSize="11" fill="#fbbf24" textAnchor="middle" fontFamily="Geist, sans-serif">
             {renderStarRow(starCount)}

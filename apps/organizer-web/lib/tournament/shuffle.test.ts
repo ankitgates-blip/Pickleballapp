@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shuffleIntoTeams } from './shuffle';
+import { shuffleIntoTeams, balancedTeams } from './shuffle';
 
 describe('shuffleIntoTeams', () => {
   it('pairs every id exactly once for an even count, using a fixed rng', () => {
@@ -32,5 +32,24 @@ describe('shuffleIntoTeams', () => {
     expect(new Set(used).size).toBe(used.length);
     expect(used.every((id) => ids.includes(id))).toBe(true);
     expect(teams.length).toBe(3); // floor(7 / 2)
+  });
+});
+
+describe('balancedTeams', () => {
+  const rating: Record<string, number> = { a: 1200, b: 1100, c: 1000, d: 900, e: 950 };
+
+  it('pairs the strongest with the weakest', () => {
+    const teams = balancedTeams(['c', 'a', 'd', 'b'], (id) => rating[id], () => 0.5);
+    expect(teams).toEqual([
+      { player1Id: 'a', player2Id: 'd' },
+      { player1Id: 'b', player2Id: 'c' },
+    ]);
+  });
+
+  it('leaves one player out with an odd count and uses everyone else once', () => {
+    const teams = balancedTeams(['a', 'b', 'c', 'd', 'e'], (id) => rating[id]);
+    const used = teams.flatMap((t) => [t.player1Id, t.player2Id]);
+    expect(teams).toHaveLength(2);
+    expect(new Set(used).size).toBe(4);
   });
 });
