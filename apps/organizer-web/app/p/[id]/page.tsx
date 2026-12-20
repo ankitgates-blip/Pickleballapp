@@ -17,7 +17,7 @@ import { computePointsLeaderboard, type PointsTournament } from '@/lib/stats/poi
 import { monthDateRange } from '@/lib/stats/monthRange';
 import { computeTournamentChampionPersonIds } from '@/lib/tournament/champion';
 import type { RawMatch, RawTeam, TournamentWon } from '@/lib/stats/types';
-import { cardClass, pillClass } from '@/app/components/ui';
+import { cardClass, headingClass, pillClass } from '@/app/components/ui';
 import PersonAvatar from '@/app/components/PersonAvatar';
 import AchievementsGrid from '@/app/components/AchievementsGrid';
 import { fetchAllByIds } from '@/lib/supabase/fetchAll';
@@ -320,7 +320,7 @@ export default async function PublicPersonPage({
               <PersonAvatar photoUrl={person.photo_url} name={person.name} size={64} />
             </div>
           )}
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className={`text-2xl ${headingClass}`}>
             {person.nickname ? `${person.name} (${person.nickname})` : person.name}
           </h1>
           <p className="text-ink-muted text-sm mt-1 font-medium">

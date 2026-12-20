@@ -14,7 +14,7 @@ import { courtLabel } from '@/lib/tournament/courts';
 import JoinLeagueForm from './JoinLeagueForm';
 import LeagueRsvpList from './LeagueRsvpList';
 import type { MatchResult } from '@/lib/types';
-import { cardClass } from '@/app/components/ui';
+import { cardClass, headingClass } from '@/app/components/ui';
 import AlertBanner from '@/app/components/AlertBanner';
 import StandingsTable from '@/app/components/StandingsTable';
 
@@ -148,7 +148,7 @@ export default async function PublicTournamentPage({
         />
         <div className="relative max-w-2xl mx-auto px-4 py-6 text-center">
           <Image src="/logo.png" alt="PickleRally DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
-          <h1 className="text-2xl font-bold tracking-tight">{tournament.name}</h1>
+          <h1 className={`text-2xl ${headingClass}`}>{tournament.name}</h1>
           <p className="text-ink-muted text-sm mt-1 font-medium">
             {tournament.date} · <MapPin aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{venueName} · <Clock aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{timeslotLabel(tournament.timeslot)}
           </p>

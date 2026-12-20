@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { headingClass } from '@/app/components/ui';
 
 export default function EditableTournamentName({
   tournamentId,
@@ -35,7 +36,7 @@ export default function EditableTournamentName({
 
   if (!isEditing) {
     if (!canRename) {
-      return <h1 className="mb-1 text-2xl font-bold text-page-ink">{name}</h1>;
+      return <h1 className={`mb-1 text-2xl ${headingClass}`}>{name}</h1>;
     }
     return (
       <h1 className="mb-1">
@@ -45,7 +46,7 @@ export default function EditableTournamentName({
             setIsEditing(true);
             setError(null);
           }}
-          className="text-2xl font-bold text-page-ink text-left hover:text-gold-bright transition-colors"
+          className={`text-2xl ${headingClass} text-left hover:text-gold-bright transition-colors`}
         >
           {name}
         </button>
