@@ -106,7 +106,7 @@ export default function OrganizerShell({
   containerWidth?: 'default' | 'wide';
 }) {
   const pathname = usePathname();
-  const isLeaguesActive = pathname.startsWith('/tournaments');
+  const isLeaguesActive = pathname.startsWith('/tournaments') || pathname.startsWith('/auctions');
   const isPlayerProfileActive = pathname.startsWith('/people');
   const isLocationsActive = pathname.startsWith('/locations');
   const isPlayerOfTheMonthActive = pathname.startsWith('/player-of-the-month');

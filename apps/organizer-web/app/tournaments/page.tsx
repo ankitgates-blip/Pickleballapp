@@ -141,6 +141,16 @@ export default async function TournamentsPage() {
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role} containerWidth="wide">
+      <Link
+        href="/auctions"
+        className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-surface px-5 py-4 hover:border-accent transition-colors"
+      >
+        <span className="min-w-0">
+          <span className="block font-heading font-bold text-ink uppercase tracking-wide">Auction leagues</span>
+          <span className="block text-sm text-ink-muted">IPL style: owners, a kitty each, and live bidding for players.</span>
+        </span>
+        <span aria-hidden className="text-accent font-bold text-xl">→</span>
+      </Link>
       {(tournaments ?? []).length === 0 && (
         <div className={cardClass}>
           <EmptyState
