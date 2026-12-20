@@ -13,6 +13,11 @@ const league: AuctionLeagueRow = {
   current_player_id: null,
   current_bid: null,
   current_bidder_id: null,
+  games_per_tie: 3,
+  owner_bidding: false,
+  call_stage: 0,
+  last_sold_player_id: null,
+  last_sold_at: null,
 };
 
 const owners = [
@@ -31,6 +36,8 @@ function player(id: string, base: number, extra: Partial<AuctionPlayerRow> = {})
     owner_id: null,
     sold_price: null,
     sold_at: null,
+    tier: null,
+    retained: false,
     ...extra,
   };
 }
@@ -80,6 +87,26 @@ describe('buildAuctionView', () => {
     expect(view.unsold.map((p) => p.id)).toEqual(['e']);
     expect(view.onBlock).toBeNull();
     expect(view.nextBid).toBeNull();
+  });
+});
+
+describe('sets and bid history', () => {
+  const pool = [player('m', 300, { tier: 'marquee' }), player('g1', 200, { tier: 'gold' }), player('g2', 200, { tier: 'gold' }), player('x', 50)];
+
+  it('picks the next set from the highest band left', () => {
+    expect(buildAuctionView(league, owners, pool).currentSet).toEqual({ tier: 'marquee', left: 1 });
+    const onBlock = buildAuctionView({ ...league, current_player_id: 'm' }, owners, pool);
+    expect(onBlock.currentSet).toEqual({ tier: 'gold', left: 2 });
+    expect(onBlock.available.map((p) => p.id)).toEqual(['g1', 'g2', 'x']);
+  });
+
+  it('lists bids on the player on the block, newest first, with team names', () => {
+    const view = buildAuctionView({ ...league, current_player_id: 'm', current_bid: 310, current_bidder_id: 'o2' }, owners, pool, [
+      { id: 'b1', player_id: 'm', owner_id: 'o1', amount: 300, created_at: '2026-12-20T10:00:00Z' },
+      { id: 'b2', player_id: 'm', owner_id: 'o2', amount: 310, created_at: '2026-12-20T10:00:05Z' },
+      { id: 'b0', player_id: 'g1', owner_id: 'o2', amount: 200, created_at: '2026-12-20T09:00:00Z' },
+    ]);
+    expect(view.bids.map((b) => `${b.teamName} ${b.amount}`)).toEqual(['Blasters 310', 'Aces 300']);
   });
 });
 

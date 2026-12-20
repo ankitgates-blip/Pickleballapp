@@ -4,7 +4,10 @@ import { createClient } from '@/lib/supabase/server';
 import { cardClass } from '@/app/components/ui';
 import { loadAuction } from '@/lib/auction/load';
 import { AUCTION_STATUS_LABEL, buildAuctionView, formatMoney } from '@/lib/auction/view';
-import { OnTheBlock, PursesTable, SquadsGrid } from '@/app/auctions/AuctionBoard';
+import { BidHistory, OnTheBlock, PursesTable, SquadsGrid } from '@/app/auctions/AuctionBoard';
+import { TeamStandingsTable, TieScoreline } from '@/app/auctions/MatchesBoard';
+import SquadsShareCard from '@/app/auctions/SquadsShareCard';
+import { loadAuctionMatches } from '@/lib/auction/loadMatches';
 import AutoRefresh from './AutoRefresh';
 
 // Public, read-only live view of an auction league for owners and players to follow
@@ -15,8 +18,11 @@ export default async function PublicAuctionPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const auction = await loadAuction(supabase, id);
   if (!auction) notFound();
-  const { league, owners, players } = auction;
-  const view = buildAuctionView(league, owners, players);
+  const { league, owners, players, bids } = auction;
+  const view = buildAuctionView(league, owners, players, bids);
+  const { ties, games } = await loadAuctionMatches(supabase, id);
+  const teams = owners.map((o) => ({ id: o.id, teamName: o.team_name }));
+  const rounds = [...new Set(ties.map((t) => t.round))];
   const isLive = league.status === 'live';
 
   return (
@@ -48,7 +54,14 @@ export default async function PublicAuctionPage({ params }: { params: Promise<{ 
         {isLive && (
           <div className={cardClass}>
             {view.onBlock ? (
-              <OnTheBlock view={view} currency={league.currency} compact />
+              <>
+                <OnTheBlock view={view} currency={league.currency} callStage={league.call_stage} compact />
+                {view.bids.length > 0 && (
+                  <div className="mt-4 pt-3 border-t border-line">
+                    <BidHistory view={view} currency={league.currency} limit={4} />
+                  </div>
+                )}
+              </>
             ) : (
               <p className="text-sm text-ink-muted">Waiting for the next player…</p>
             )}
@@ -63,13 +76,51 @@ export default async function PublicAuctionPage({ params }: { params: Promise<{ 
           </p>
         )}
 
+        {ties.length > 0 && (
+          <section>
+            <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide mb-3">Table</h2>
+            <TeamStandingsTable teams={teams} ties={ties} games={games} />
+            <div className="mt-4 space-y-4">
+              {rounds.map((round) => (
+                <div key={round}>
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-ink-muted mb-2">Round {round}</h3>
+                  <div className="space-y-2">
+                    {ties
+                      .filter((t) => t.round === round)
+                      .map((tie) => (
+                        <div key={tie.id} className={cardClass}>
+                          <TieScoreline tie={tie} games={games} teams={teams} />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section>
           <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide mb-3">Purses</h2>
           <PursesTable view={view} currency={league.currency} showMaxBid={false} />
         </section>
 
         <section>
-          <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide mb-3">Squads</h2>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide">Squads</h2>
+            {view.sold.length > 0 && (
+              <SquadsShareCard
+                leagueName={league.name}
+                currency={league.currency}
+                teams={view.owners.map((o) => ({
+                  teamName: o.teamName,
+                  ownerName: o.name,
+                  spent: o.spent,
+                  remaining: o.remaining,
+                  players: o.squad.map((p) => ({ name: p.name, price: p.sold_price ?? 0, retained: p.retained })),
+                }))}
+              />
+            )}
+          </div>
           <SquadsGrid view={view} currency={league.currency} />
         </section>
       </main>

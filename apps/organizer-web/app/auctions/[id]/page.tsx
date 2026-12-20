@@ -17,6 +17,7 @@ import {
 } from '@/app/components/ui';
 import { loadAuction } from '@/lib/auction/load';
 import { AUCTION_STATUS_LABEL, formatMoney, rulesOf, setupWarnings } from '@/lib/auction/view';
+import { TIERS, TIER_LABEL, defaultTierPrices, tierRank } from '@/lib/auction/tiers';
 import AuctionRulesFields from '../AuctionRulesFields';
 import {
   addAuctionOwner,
@@ -25,6 +26,9 @@ import {
   removeAuctionOwner,
   removeAuctionPlayer,
   saveBasePrices,
+  applyPriceBands,
+  retainPlayer,
+  releaseRetainedPlayer,
   startAuction,
   updateAuctionRules,
 } from '../actions';
@@ -54,7 +58,11 @@ export default async function AuctionSetupPage({
 
   const inPool = new Set(players.map((p) => p.person_id));
   const addable = (people ?? []).filter((p) => !inPool.has(p.id));
-  const pool = [...players].sort((a, b) => b.base_price - a.base_price || a.name.localeCompare(b.name));
+  const pool = [...players].sort(
+    (a, b) => tierRank(a.tier) - tierRank(b.tier) || b.base_price - a.base_price || a.name.localeCompare(b.name)
+  );
+  const retained = players.filter((p) => p.retained);
+  const retainable = pool.filter((p) => p.status === 'available');
   const editablePool = pool.filter((p) => p.status !== 'sold' && p.id !== league.current_player_id);
 
   const rules = rulesOf(league);
@@ -65,6 +73,9 @@ export default async function AuctionSetupPage({
     cheapestBasePrice: players.length ? Math.min(...players.map((p) => p.base_price)) : null,
   });
   const money = (n: number) => formatMoney(n, league.currency);
+  // Band prices start at the suggested amounts for this kitty and squad size; the
+  // organiser edits them before applying.
+  const bandDefaults = defaultTierPrices(rules);
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
@@ -176,6 +187,37 @@ export default async function AuctionSetupPage({
         )}
 
         {editablePool.length > 0 && (
+          <form action={applyPriceBands.bind(null, id)} className="rounded-xl bg-surface-2 border border-line p-4 mb-5">
+            <h3 className="text-sm font-bold text-ink mb-1">Price bands</h3>
+            <p className="text-xs text-ink-muted mb-3">
+              Bands are auctioned in order, Marquee first. “Suggest from stats” sorts players by their win rate
+              (players with fewer than 3 games go in Bronze).
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              {TIERS.map((tier) => (
+                <label key={tier}>
+                  <span className="block text-xs font-bold uppercase tracking-wide text-ink-muted mb-1">{TIER_LABEL[tier]}</span>
+                  <input
+                    name={`band:${tier}`}
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    step={1}
+                    required
+                    defaultValue={bandDefaults[tier]}
+                    className={inputClass}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" name="mode" value="suggest" className={accentButtonClass}>Suggest bands from stats</button>
+              <button type="submit" name="mode" value="prices" className={outlineButtonClass}>Apply band prices only</button>
+            </div>
+          </form>
+        )}
+
+        {editablePool.length > 0 && (
           <form action={saveBasePrices.bind(null, id)}>
             <ul className="divide-y divide-line">
               {editablePool.map((p) => (
@@ -185,6 +227,17 @@ export default async function AuctionSetupPage({
                     {p.name}
                     {p.status === 'unsold' && <span className="ml-2 text-xs text-warn font-semibold">unsold</span>}
                   </span>
+                  <select
+                    name={`tier:${p.id}`}
+                    defaultValue={p.tier ?? ''}
+                    aria-label={`Band for ${p.name}`}
+                    className={`${inputClass} !w-28`}
+                  >
+                    <option value="">No band</option>
+                    {TIERS.map((tier) => (
+                      <option key={tier} value={tier}>{TIER_LABEL[tier]}</option>
+                    ))}
+                  </select>
                   <input
                     name={`price:${p.id}`}
                     type="number"
@@ -200,7 +253,7 @@ export default async function AuctionSetupPage({
               ))}
             </ul>
             <div className="mt-3">
-              <SaveButton className={outlineButtonClass} pendingLabel="Saving…">Save prices</SaveButton>
+              <SaveButton className={outlineButtonClass} pendingLabel="Saving…">Save bands and prices</SaveButton>
             </div>
           </form>
         )}
@@ -226,6 +279,53 @@ export default async function AuctionSetupPage({
           <p className="text-xs text-ink-muted mt-4">Sold players are managed from the auction room.</p>
         )}
       </section>
+
+      {(isSetup || retained.length > 0) && owners.length > 0 && (
+        <section className={`${cardClass} mb-6`}>
+          <h2 className={`${sectionTitle} mb-1`}>Retained players</h2>
+          <p className="text-sm text-ink-muted mb-4">
+            Before bidding starts, an owner can keep a player at a fixed price. It comes out of their kitty like a
+            normal buy.
+          </p>
+          {retained.length > 0 && (
+            <ul className="space-y-2 mb-4">
+              {retained.map((p) => (
+                <li key={p.id} className="flex items-center gap-3 rounded-xl bg-surface-2 border border-line px-3 py-2">
+                  <PersonAvatar photoUrl={p.photo_url} name={p.name} size={28} />
+                  <span className="flex-1 min-w-0 text-sm text-ink truncate">
+                    <span className="font-bold">{p.name}</span>
+                    <span className="text-ink-muted"> · {owners.find((o) => o.id === p.owner_id)?.team_name}</span>
+                  </span>
+                  <span className="text-sm font-bold tabular-nums text-ink">{money(p.sold_price ?? 0)}</span>
+                  {isSetup && (
+                    <form action={releaseRetainedPlayer.bind(null, id, p.id)}>
+                      <SaveButton className="text-xs text-loss font-semibold" pendingLabel="…">Release</SaveButton>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {isSetup && retainable.length > 0 && (
+            <form action={retainPlayer.bind(null, id)} className="grid gap-2 sm:grid-cols-[1fr_1fr_7rem_auto]">
+              <select name="ownerId" required defaultValue="" aria-label="Owner" className={inputClass}>
+                <option value="" disabled>Owner…</option>
+                {owners.map((o) => (
+                  <option key={o.id} value={o.id}>{o.team_name}</option>
+                ))}
+              </select>
+              <select name="playerId" required defaultValue="" aria-label="Player to retain" className={inputClass}>
+                <option value="" disabled>Player…</option>
+                {retainable.map((p) => (
+                  <option key={p.id} value={p.id}>{p.name} · {money(p.base_price)}</option>
+                ))}
+              </select>
+              <input name="price" type="number" inputMode="numeric" min={1} step={1} required placeholder="Price" aria-label="Retention price" className={inputClass} />
+              <SaveButton className={outlineButtonClass} pendingLabel="…">Retain</SaveButton>
+            </form>
+          )}
+        </section>
+      )}
 
       {isSetup && (
         <section className={`${actionCardClass} mb-6`}>
