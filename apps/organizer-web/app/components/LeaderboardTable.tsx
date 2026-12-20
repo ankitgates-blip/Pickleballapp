@@ -59,6 +59,15 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
   const podiumRows = rows.filter((r) => r.rank <= 3);
   const bodyRows = rows.filter((r) => r.rank > 3);
   const isTitlePickleturf = isPickleturf(title);
+  // Points only come from Custom League and League + Playoffs. With none on the board
+  // yet, a column of zeros next to real records reads as a bug, so show wins instead.
+  const showPoints = rows.some((r) => r.totalPoints > 0);
+  const statLabel = showPoints ? 'POINTS' : 'WINS';
+  const statOf = (r: LeaderboardTableRow) => (showPoints ? r.totalPoints : r.matchWins);
+  const rankCounts = new Map<number, number>();
+  for (const r of rows) rankCounts.set(r.rank, (rankCounts.get(r.rank) ?? 0) + 1);
+  // "T1" marks a shared rank so two 1st-place medals read as a tie, not a glitch.
+  const rankLabel = (rank: number) => ((rankCounts.get(rank) ?? 0) > 1 ? `T${rank}` : `${rank}`);
 
   return (
     <div className="rounded-2xl overflow-hidden" style={{ background: NAVY_DEEP, border: `1px solid ${PLATE_STROKE}` }}>
@@ -104,7 +113,7 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
                 border: medal ? `2px solid ${medal.deep}` : undefined,
               }}
             >
-              {row.rank}
+              {rankLabel(row.rank)}
             </div>
             <div className="min-w-0 flex-1">
               <div className="font-heading font-bold text-lg truncate" style={{ color: ON_NAVY_PRIMARY }}>
@@ -129,10 +138,10 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
               style={{ background: PLATE, border: `1px solid ${PLATE_STROKE}` }}
             >
               <div className="text-[10px] font-bold" style={{ color: ON_NAVY_MUTED, letterSpacing: '1.5px' }}>
-                POINTS
+                {statLabel}
               </div>
               <div className="stat-num font-heading font-extrabold text-2xl" style={{ color: ON_NAVY_PRIMARY }}>
-                {row.totalPoints}
+                {statOf(row)}
               </div>
             </div>
           </div>
@@ -157,7 +166,7 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
                   PLAYER
                 </th>
                 <th scope="col" className="text-right px-5 py-2 text-[10.5px] font-bold" style={{ color: ON_NAVY_MUTED, letterSpacing: '2px' }}>
-                  PTS
+                  {showPoints ? 'PTS' : 'WINS'}
                 </th>
               </tr>
             </thead>
@@ -167,7 +176,7 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
                 return (
                   <tr key={i} style={{ background: i % 2 === 0 ? NAVY_DEEP : NAVY_DARKER }}>
                     <td className="stat-num px-5 py-3 font-heading font-extrabold text-lg text-center" style={{ color: ON_NAVY_FAINT }}>
-                      {row.rank}
+                      {rankLabel(row.rank)}
                     </td>
                     <td className="px-2 py-3" style={{ maxWidth: 0 }}>
                       <div className="flex items-center gap-2 min-w-0">
@@ -184,9 +193,9 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
                     </td>
                     <td
                       className="stat-num px-5 py-3 text-right font-heading font-extrabold text-lg"
-                      style={{ color: row.totalPoints > 0 ? ON_NAVY_PRIMARY : ON_NAVY_FAINT }}
+                      style={{ color: statOf(row) > 0 ? ON_NAVY_PRIMARY : ON_NAVY_FAINT }}
                     >
-                      {row.totalPoints}
+                      {statOf(row)}
                     </td>
                   </tr>
                 );
@@ -196,9 +205,17 @@ export default function LeaderboardTable({ title, kicker, isLive = false, footer
         </div>
       )}
 
-      <div className="px-5 py-3 border-t text-center text-xs" style={{ borderColor: NAVY_RULE, color: ON_NAVY_SECOND }}>
-        {footerCaption}
-      </div>
+      <details className="px-5 py-3 border-t text-xs" style={{ borderColor: NAVY_RULE, color: ON_NAVY_SECOND }}>
+        <summary className="cursor-pointer select-none text-center font-semibold" style={{ color: ON_NAVY_MUTED }}>
+          How the ranking works
+        </summary>
+        <p className="mt-2 text-center">{footerCaption}</p>
+        {!showPoints && (
+          <p className="mt-1 text-center">
+            No points yet: points come from Custom League and League + Playoffs games, so wins are shown until then.
+          </p>
+        )}
+      </details>
     </div>
   );
 }

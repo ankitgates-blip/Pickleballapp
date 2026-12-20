@@ -6,6 +6,7 @@ import { buildMonthlyCandidates } from '@/lib/stats/monthlyCandidates';
 import { computePointsLeaderboard, POINTS_SYSTEM_START_DATE, type PointsTournament } from '@/lib/stats/points';
 import { monthsToCheck } from '@/lib/stats/monthRange';
 import type { RawMatch, RawTeam } from '@/lib/stats/types';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 function monthDateRange(year: number, month: number): { start: string; end: string } {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -109,18 +110,15 @@ export async function lockMissingPlayerOfTheMonthWinners(
       const tournamentDateById = new Map(tournaments.map((t) => [t.id, t.date]));
 
       const [{ data: teamsRaw }, { data: playersRaw }, { data: matchesRaw }] = await Promise.all([
-        supabase
-          .from('teams')
-          .select('id, tournament_id, player_1_id, player_2_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('players')
-          .select('id, tournament_id, person_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('matches')
-          .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
-          .in('tournament_id', tournamentIds),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, tournament_id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, tournament_id, person_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court').in('tournament_id', ids).order('id').range(from, to)
+        ),
       ]);
 
       const personIdByPlayerId = new Map((playersRaw ?? []).map((p) => [p.id, p.person_id as string | null]));

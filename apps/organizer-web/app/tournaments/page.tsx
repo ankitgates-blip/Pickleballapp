@@ -20,6 +20,7 @@ import { computeTournamentChampionName, computeTournamentRunnerUpName } from '@/
 import { countPlayedMatches } from '@/lib/tournament/matchesCount';
 import { cancelTournament } from './actions';
 import TournamentCard from './TournamentCard';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const WEEKDAY_ABBR = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const MONTH_ABBR = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -61,23 +62,19 @@ export default async function TournamentsPage() {
   const [{ data: players }, { data: completedTeams }, { data: completedMatches }] =
     await Promise.all([
       tournamentIds.length
-        ? supabase
-            .from('players')
-            .select('id, tournament_id, name')
-            .in('tournament_id', tournamentIds)
+        ? fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, tournament_id, name').in('tournament_id', ids).order('id').range(from, to)
+        )
         : { data: [] },
       completedTournamentIds.length
-        ? supabase
-            .from('teams')
-            .select('id, tournament_id, player_1_id, player_2_id')
-            .in('tournament_id', completedTournamentIds)
+        ? fetchAllByIds(completedTournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, tournament_id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        )
         : { data: [] },
       completedTournamentIds.length
-        ? supabase
-            .from('matches')
-            .select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court')
-            .in('tournament_id', completedTournamentIds)
-            .order('round', { ascending: true })
+        ? fetchAllByIds(completedTournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, stage, team_a_id, team_b_id, score_a, score_b, status, round, court').in('tournament_id', ids).order('round', { ascending: true }).order('id').range(from, to)
+        ).then(({ data, error }) => ({ data: [...data].sort((a, b) => a.round - b.round), error }))
         : { data: [] },
     ]);
 

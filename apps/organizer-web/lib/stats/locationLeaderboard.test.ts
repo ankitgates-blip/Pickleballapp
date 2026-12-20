@@ -153,4 +153,12 @@ describe('sortLeaderboardCardRows', () => {
     sortLeaderboardCardRows(rows);
     expect(rows.map((r) => r.personId)).toEqual(['a', 'b']);
   });
+
+  it('ranks by match wins in place of points when nobody has any points yet', () => {
+    const result = sortLeaderboardCardRows([
+      { personId: 'busy-loser', matchWins: 1, tournamentWins: 0, matchesPlayed: 6, totalPoints: 0 },
+      { personId: 'winner', matchWins: 4, tournamentWins: 0, matchesPlayed: 4, totalPoints: 0 },
+    ]);
+    expect(result.map((r) => r.personId)).toEqual(['winner', 'busy-loser']);
+  });
 });

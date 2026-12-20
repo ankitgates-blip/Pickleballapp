@@ -74,13 +74,18 @@ const CARD_TOURNAMENT_WINS_WEIGHT = 0.1;
  * wins, then matches played.
  */
 export function sortLeaderboardCardRows<T extends LeaderboardCardRow>(rows: readonly T[]): T[] {
-  const maxPoints = Math.max(0, ...rows.map((r) => r.totalPoints));
+  // Points only exist for Custom League and League + Playoffs (from 2026-09-01). When
+  // nobody in the field has any yet, match wins stand in for points so the order still
+  // reflects results instead of collapsing to appearance count alone.
+  const usePoints = rows.some((r) => r.totalPoints > 0);
+  const primaryOf = (r: LeaderboardCardRow) => (usePoints ? r.totalPoints : r.matchWins);
+  const maxPoints = Math.max(0, ...rows.map(primaryOf));
   const maxMatchesPlayed = Math.max(0, ...rows.map((r) => r.matchesPlayed));
   const maxTournamentWins = Math.max(0, ...rows.map((r) => r.tournamentWins));
 
   return rows
     .map((row) => {
-      const pointsScore = maxPoints > 0 ? row.totalPoints / maxPoints : 0;
+      const pointsScore = maxPoints > 0 ? primaryOf(row) / maxPoints : 0;
       const matchesPlayedScore = maxMatchesPlayed > 0 ? row.matchesPlayed / maxMatchesPlayed : 0;
       const tournamentWinsScore = maxTournamentWins > 0 ? row.tournamentWins / maxTournamentWins : 0;
       const score =

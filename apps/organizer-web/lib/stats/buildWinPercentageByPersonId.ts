@@ -1,6 +1,7 @@
 import { buildPersonMatchRecords } from './buildPersonMatchRecords';
 import { winPercentageFromRecords } from './winRate';
 import type { RawMatch, RawTeam } from './types';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 // Matches this codebase's own MIN_MATCHES_PLAYED convention (lib/stats/playerOfTheMonth.ts).
 // Without this floor, a brand-new player who has won their only match shows as "100%" here,
@@ -34,15 +35,22 @@ export async function fetchOrganizerWinData(
   // Independent reads: send them together rather than one after another.
   const [{ data: allTeamsRaw }, { data: allPlayersRaw }, { data: allMatchesRaw }] = allTournamentIds.length
     ? await Promise.all([
-        supabase
-          .from('teams')
-          .select('id, player_1_id, player_2_id')
-          .in('tournament_id', allTournamentIds),
-        supabase.from('players').select('id, person_id').in('tournament_id', allTournamentIds),
-        supabase
-          .from('matches')
-          .select('tournament_id, team_a_id, team_b_id, score_a, score_b, status')
-          .in('tournament_id', allTournamentIds),
+        fetchAllByIds<{ id: string; player_1_id: string; player_2_id: string }>(allTournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds<{ id: string; person_id: string | null }>(allTournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, person_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds<{
+          tournament_id: string;
+          team_a_id: string | null;
+          team_b_id: string | null;
+          score_a: number | null;
+          score_b: number | null;
+          status: string;
+        }>(allTournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, team_a_id, team_b_id, score_a, score_b, status').in('tournament_id', ids).order('id').range(from, to)
+        ),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
 

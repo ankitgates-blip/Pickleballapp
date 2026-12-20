@@ -14,6 +14,7 @@ import LocationLeaderboardShareCard from './LocationLeaderboardShareCard';
 import LeaderboardTable, { type LeaderboardTableRow } from '@/app/components/LeaderboardTable';
 import { NAVY_DEEP, PLATE_STROKE } from '@/app/components/leaderboardPalette';
 import Link from 'next/link';
+import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const MONTH_ABBR = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -64,18 +65,15 @@ export default async function LocationsPage({
 
   const [{ data: players }, { data: teamsRaw }, { data: matchesRaw }] = tournamentIds.length
     ? await Promise.all([
-        supabase
-          .from('players')
-          .select('id, tournament_id, person_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('teams')
-          .select('id, tournament_id, player_1_id, player_2_id')
-          .in('tournament_id', tournamentIds),
-        supabase
-          .from('matches')
-          .select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status')
-          .in('tournament_id', tournamentIds),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('players').select('id, tournament_id, person_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('teams').select('id, tournament_id, player_1_id, player_2_id').in('tournament_id', ids).order('id').range(from, to)
+        ),
+        fetchAllByIds(tournamentIds, (ids, from, to) =>
+          supabase.from('matches').select('tournament_id, stage, round, court, team_a_id, team_b_id, score_a, score_b, status').in('tournament_id', ids).order('id').range(from, to)
+        ),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
 
