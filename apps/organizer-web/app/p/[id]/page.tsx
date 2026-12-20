@@ -350,7 +350,7 @@ export default async function PublicPersonPage({
                 <div className="text-[11px] text-ink-muted">Games won</div>
               </div>
               <div className="flex-1 rounded-2xl bg-gradient-to-br from-accent/10 to-surface border-2 border-accent/50 p-3 flex flex-col items-center justify-center text-center">
-                <div className="text-xl font-extrabold text-amber-300">
+                <div className="text-xl font-extrabold text-warn">
                   {thisMonth.tournamentsWon}
                 </div>
                 <div className="text-[11px] text-ink-muted">Leagues won</div>
@@ -529,7 +529,7 @@ export default async function PublicPersonPage({
                       </span>
                     )}
                     {impact?.kind === 'upset' && (
-                      <span className="text-[11px] font-bold text-amber-300 bg-amber-400/10 rounded-full px-2 py-0.5 whitespace-nowrap">
+                      <span className="text-[11px] font-bold text-warn bg-amber-400/10 rounded-full px-2 py-0.5 whitespace-nowrap">
                         ⚔️ Upset win
                       </span>
                     )}

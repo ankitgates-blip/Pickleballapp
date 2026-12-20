@@ -176,7 +176,7 @@ export default async function RosterPage({
           <h2 className="text-lg font-bold text-ink mb-2">New people ({newNames.length})</h2>
           <ul className="flex flex-wrap gap-2 mb-4">
             {newNames.map((name, i) => (
-              <li key={i} className={`${pillClass} bg-amber-400/10 text-amber-300`}>
+              <li key={i} className={`${pillClass} bg-amber-400/10 text-warn`}>
                 {name}
               </li>
             ))}
@@ -394,7 +394,7 @@ export default async function RosterPage({
                 {!isCompleted && role === 'owner' && (
                   <form action={removePlayerForPlayer}>
                     <SaveButton
-                      className="text-xs font-semibold text-accent hover:text-rose-300 transition-colors disabled:opacity-50"
+                      className="text-xs font-semibold text-accent hover:text-loss transition-colors disabled:opacity-50"
                       pendingLabel="Removing…"
                     >
                       Remove

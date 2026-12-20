@@ -49,7 +49,7 @@ export default async function PeopleListPage() {
         {(people ?? []).map((person) => (
           <Link key={person.id} href={`/people/${person.id}`} className={playerCardClass}>
             <PersonAvatar photoUrl={person.photo_url} name={person.name} size={56} />
-            <span className="font-semibold text-white text-sm">{person.name}</span>
+            <span className="font-semibold text-ink text-sm">{person.name}</span>
           </Link>
         ))}
       </div>
