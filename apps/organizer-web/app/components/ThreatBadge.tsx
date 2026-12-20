@@ -29,7 +29,7 @@ export default function ThreatBadge({ winPercentage, size = 'compact' }: ThreatB
   if (size === 'default') {
     return (
       <div
-        className="inline-flex items-center gap-3 rounded-lg border border-[#3f3f46] bg-[#16294e] px-3 py-2"
+        className="inline-flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2"
         role="img"
         aria-label={accessibleLabel}
         title={accessibleLabel}
@@ -39,12 +39,12 @@ export default function ThreatBadge({ winPercentage, size = 'compact' }: ThreatB
           <span className="font-heading text-xl font-extrabold leading-none" style={{ color: tier.accent }}>
             {winPercentage}
           </span>
-          <span className="font-heading text-[8px] font-semibold tracking-widest text-slate-400">
+          <span className="font-heading text-[8px] font-semibold tracking-widest text-ink-muted">
             THREAT LVL
           </span>
           <div className="relative h-1.5 w-[100px] rounded-full" style={{ background: HEAT_GRADIENT }}>
             <div
-              className="absolute -top-0.5 h-2.5 w-[2.5px] rounded-sm bg-white"
+              className="absolute -top-0.5 h-2.5 w-[2.5px] rounded-sm bg-surface-2"
               style={{ left: `calc(${markerPct}% - 1.25px)` }}
             />
           </div>
@@ -55,7 +55,7 @@ export default function ThreatBadge({ winPercentage, size = 'compact' }: ThreatB
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#16294e] py-1 pl-1 pr-2"
+      className="inline-flex items-center gap-1.5 rounded-full bg-navy-tint py-1 pl-1 pr-2"
       role="img"
       aria-label={accessibleLabel}
       title={accessibleLabel}
@@ -66,7 +66,7 @@ export default function ThreatBadge({ winPercentage, size = 'compact' }: ThreatB
       </span>
       <span className="relative h-1 w-10 rounded-full" style={{ background: HEAT_GRADIENT }}>
         <span
-          className="absolute -top-[1.5px] h-2 w-[2px] rounded-sm bg-white"
+          className="absolute -top-[1.5px] h-2 w-[2px] rounded-sm bg-surface-2"
           style={{ left: `calc(${markerPct}% - 1px)` }}
         />
       </span>

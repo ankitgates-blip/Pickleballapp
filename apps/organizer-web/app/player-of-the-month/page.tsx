@@ -278,7 +278,7 @@ export default async function PlayerOfTheMonthPage() {
                 tone="light"
               />
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-muted">
                 No Player of the Month for {MONTH_NAMES[lastMonth - 1]} {lastMonthYear}.
               </p>
             )}
@@ -290,7 +290,7 @@ export default async function PlayerOfTheMonthPage() {
           </h3>
           <div className={race.length > 0 ? '' : cardClass}>
             {race.length === 0 ? (
-              <p className="text-sm text-slate-500">No qualifying players yet this month.</p>
+              <p className="text-sm text-ink-muted">No qualifying players yet this month.</p>
             ) : (
               (() => {
                 const raceRows = assignRanksWithTies(

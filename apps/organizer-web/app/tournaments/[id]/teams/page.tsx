@@ -86,7 +86,7 @@ export default async function TeamsPage({
   const pairTeamWithId = pairTeam.bind(null, id);
   const shuffleRemainingWithId = shuffleRemaining.bind(null, id);
   const selectClass =
-    'rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid flex-1';
+    'rounded-lg border border-line bg-surface-2 text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent flex-1';
 
   return (
     <OrganizerShell
@@ -98,7 +98,7 @@ export default async function TeamsPage({
       <div className="flex items-center justify-between mb-6">
         <h1 className={`text-2xl ${headingClass}`}>Pair Teams</h1>
         {isLeaguePlayoffs && (
-          <span className="text-sm font-semibold text-navy-mid bg-navy-tint rounded-full px-3 py-1">
+          <span className="text-sm font-semibold text-accent bg-navy-tint rounded-full px-3 py-1">
             {teamCount}/{LEAGUE_PLAYOFFS_TEAM_CAP} teams
           </span>
         )}
@@ -133,7 +133,7 @@ export default async function TeamsPage({
         <>
           {unpairedPlayers.length >= 2 && (
             <div className={`${cardClass} mb-6 text-center`}>
-              <p className="text-slate-600 mb-3">
+              <p className="text-ink-muted mb-3">
                 {unpairedPlayers.length} players unpaired. Shuffle them into random teams, or
                 pair manually below.
               </p>
@@ -168,14 +168,14 @@ export default async function TeamsPage({
       )}
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">Teams ({fixedTeams.length})</h2>
+        <h2 className="text-lg font-bold text-ink mb-3">Teams ({fixedTeams.length})</h2>
         <ul className="space-y-2">
           {fixedTeams.map((t) => {
             const removeTeamForTeam = removeTeam.bind(null, id, t.id);
             return (
               <li
                 key={t.id}
-                className="flex items-center justify-between gap-2 rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-navy-deep"
+                className="flex items-center justify-between gap-2 rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-ink"
               >
                 <span className="flex items-center gap-2.5 flex-wrap">
                   <span className="flex -space-x-2 flex-shrink-0">
@@ -195,7 +195,7 @@ export default async function TeamsPage({
                 {role === 'owner' && (
                   <form action={removeTeamForTeam}>
                     <SaveButton
-                      className="text-xs font-semibold text-navy-mid hover:text-red-600 transition-colors disabled:opacity-50"
+                      className="text-xs font-semibold text-accent hover:text-rose-300 transition-colors disabled:opacity-50"
                       pendingLabel="Removing…"
                     >
                       Remove
@@ -209,12 +209,12 @@ export default async function TeamsPage({
       </div>
 
       <div className={cardClass}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">
+        <h2 className="text-lg font-bold text-ink mb-3">
           Unpaired players ({unpairedPlayers.length})
         </h2>
         <ul className="flex flex-wrap gap-2">
           {unpairedPlayers.map((p) => (
-            <li key={p.id} className={`${pillClass} bg-slate-100 text-slate-700 gap-1.5`}>
+            <li key={p.id} className={`${pillClass} bg-surface-2 text-ink gap-1.5`}>
               {p.name}
               <ThreatBadge winPercentage={winPercentageForPlayerId(p.id)} />
             </li>

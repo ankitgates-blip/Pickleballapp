@@ -17,17 +17,17 @@ export default async function NewTournamentPage() {
       <div className={cardClass}>
         <form action={createTournament} className="space-y-4">
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label className="block text-sm font-semibold text-ink mb-1">
               League name
             </label>
             <input name="name" type="text" placeholder="e.g. Saturday Round Robin" required className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">Date</label>
+            <label className="block text-sm font-semibold text-ink mb-1">Date</label>
             <input name="date" type="date" required className={inputClass} />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label className="block text-sm font-semibold text-ink mb-1">
               Max players (optional)
             </label>
             <input
@@ -40,7 +40,7 @@ export default async function NewTournamentPage() {
           </div>
           <FormatFields />
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">Location</label>
+            <label className="block text-sm font-semibold text-ink mb-1">Location</label>
             <select name="venueId" required defaultValue="" className={inputClass}>
               <option value="" disabled>
                 Select a location
@@ -53,7 +53,7 @@ export default async function NewTournamentPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">Timeslot</label>
+            <label className="block text-sm font-semibold text-ink mb-1">Timeslot</label>
             <select name="timeslot" required defaultValue="" className={inputClass}>
               <option value="" disabled>
                 Select a timeslot
@@ -67,13 +67,13 @@ export default async function NewTournamentPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">
+              <label className="block text-sm font-semibold text-ink mb-1">
                 Target score
               </label>
               <input name="targetScore" type="number" defaultValue={11} required className={inputClass} />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1">Win by</label>
+              <label className="block text-sm font-semibold text-ink mb-1">Win by</label>
               <input name="winBy" type="number" defaultValue={2} required className={inputClass} />
             </div>
           </div>

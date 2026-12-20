@@ -40,8 +40,8 @@ type PodiumEntry = {
 // dark rank-number text instead of white (see textColor below), or the numeral
 // disappears against it; gold needed the same fix for the same reason.
 const PODIUM_BLOCK_STYLE = [
-  { height: 108, background: 'linear-gradient(180deg,var(--color-gold-highlight),var(--color-gold-bright))', textColor: 'text-navy-deep' }, // 1st -- gold
-  { height: 56, background: 'linear-gradient(180deg,var(--color-silver-light),var(--color-silver))', textColor: 'text-navy-deep' }, // 2nd -- silver
+  { height: 108, background: 'linear-gradient(180deg,var(--color-gold-highlight),var(--color-gold-bright))', textColor: 'text-ink' }, // 1st -- gold
+  { height: 56, background: 'linear-gradient(180deg,var(--color-silver-light),var(--color-silver))', textColor: 'text-ink' }, // 2nd -- silver
   { height: 50, background: 'linear-gradient(180deg,var(--color-bronze),var(--color-bronze-dark))', textColor: 'text-white' }, // 3rd -- bronze
 ];
 
@@ -69,8 +69,8 @@ function Podium({ top3 }: { top3: PodiumEntry[] }) {
             <div
               className={
                 rank === 0
-                  ? 'text-sm font-extrabold text-navy-deep mb-1 text-center max-w-[90px] truncate'
-                  : 'text-xs font-bold text-slate-700 mb-1 text-center max-w-[80px] truncate'
+                  ? 'text-sm font-extrabold text-ink mb-1 text-center max-w-[90px] truncate'
+                  : 'text-xs font-bold text-ink mb-1 text-center max-w-[80px] truncate'
               }
             >
               {entry.name}
@@ -250,7 +250,7 @@ export default async function StandingsPage({
                   {
                     header: 'Ladder Pts',
                     cells: ladderStandings.map((s) => (
-                      <span key={s.playerId} className="stat-num text-navy-mid font-extrabold">
+                      <span key={s.playerId} className="stat-num text-accent font-extrabold">
                         {s.ladderPoints}
                       </span>
                     )),
@@ -305,7 +305,7 @@ export default async function StandingsPage({
                   losses: s.losses,
                   medal: ['🥇', '🥈', '🥉'][i],
                   medalLabel: ['1st place', '2nd place', '3rd place'][i],
-                  nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`,
+                  nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`,
                 }))
               : isIndividualFormat
                 ? individualStandings.map((s, i) => ({
@@ -315,7 +315,7 @@ export default async function StandingsPage({
                     losses: s.losses,
                     medal: ['🥇', '🥈', '🥉'][i],
                     medalLabel: ['1st place', '2nd place', '3rd place'][i],
-                    nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`,
+                    nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`,
                   }))
                 : standings.map((s, i) => ({
                     key: s.teamId,
@@ -324,7 +324,7 @@ export default async function StandingsPage({
                     losses: s.losses,
                     medal: ['🥇', '🥈', '🥉'][i],
                     medalLabel: ['1st place', '2nd place', '3rd place'][i],
-                    nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`,
+                    nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`,
                   }))
           }
         />

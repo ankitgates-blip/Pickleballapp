@@ -1,54 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  /* Navy page background -- matches the header's own darkest gradient stop
-     (rgba(12,24,48,0.9) over the skyline photo) so the header flows into the
-     page with no visible seam. See docs/superpowers/specs/2026-09-09-navy-page-background-design.md */
-  --background: #0c1830;
-  --foreground: #f8fafc;
+  /* Night Court theme (2026-12 redesign): near-black court, lime ball accent,
+     scoreboard-style condensed numerals. See docs/superpowers/specs/2026-12-20-night-court-redesign-design.md */
+  --background: #0b0f14;
+  --foreground: #f1f5f9;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-oswald);
-  --color-navy-deep: #0c1830;
-  --color-navy-mid: #16294e;
-  --color-navy-light: #1c3560;
-  --color-navy-tint: #eef1f7;
-  --color-gold: #a8874f;
-  --color-brand-orange: #bf5919;
-  --color-brand-orange-deep: #b6462a;
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-barlow-condensed);
+
+  /* Core Night Court tokens */
+  --color-surface: #151b23;     /* raised cards */
+  --color-surface-2: #0b0f14;   /* inset wells inside a card, inputs */
+  --color-line: #232c38;        /* hairlines and card borders */
+  --color-ink: #f1f5f9;         /* primary text on any dark surface */
+  --color-ink-muted: #94a3b8;   /* secondary text on any dark surface */
+  --color-accent: #d4ff3a;      /* lime ball: primary actions, live state, links */
+  --color-accent-hover: #e4ff7a;
+  --color-on-accent: #0b0f14;   /* text sitting on the lime accent */
+
+  /* Legacy names, re-pointed at the Night Court palette so older call sites
+     render in the new look without each being rewritten. */
+  --color-navy-deep: #0b0f14;
+  --color-navy-mid: #1c2430;
+  --color-navy-light: #2a3442;
+  --color-navy-tint: #1c2430;
+  --color-gold: #d4ff3a;
+  --color-brand-orange: #d4ff3a;
+  --color-brand-orange-deep: #b8e02a;
   --color-gold-bright: #d6af36;
   --color-gold-highlight: #fde68a;
   --color-silver: #a7a7ad;
   --color-silver-light: #d7d7d7;
   --color-bronze: #a77044;
   --color-bronze-dark: #824a02;
-  --color-win: #0f766e;
-  --color-loss: #9f1239;
-  --color-ball: #d9e021;
-  --color-muted: #64748b;
-  /* Warm cream card fill -- replaces bg-white on cardClass/vibrantCardClass.
-     Lighter than the existing #eee7db card border, same warm family. */
-  --color-card: #faf7f0;
-  /* Light text for content sitting directly on the page (not inside a cream
-     card) -- headings, standalone badges, loose paragraphs. Matches the
-     header wordmark's own established white text value. */
-  --color-page-ink: #f8fafc;
-  /* De-emphasized light text for the same page-direct contexts, where the
-     original color was already a muted gray (text-muted, text-slate-500)
-     rather than a strong heading color. Same value as ON_NAVY_MUTED in
-     app/components/leaderboardPalette.ts -- reused, not reinvented, since
-     that's this app's existing "muted text on navy" convention. */
-  --color-page-ink-muted: #8ea6c8;
+  --color-win: #d4ff3a;
+  --color-loss: #fb7185;
+  --color-ball: #d4ff3a;
+  --color-muted: #94a3b8;
+  --color-card: #151b23;
+  --color-page-ink: #f1f5f9;
+  --color-page-ink-muted: #94a3b8;
 }
 
 body {
   background-color: var(--background);
-  background-image: radial-gradient(circle, rgba(248, 250, 252, 0.06) 1px, transparent 1px);
-  background-size: 18px 18px;
   color: var(--foreground);
 }
 
@@ -59,6 +59,19 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-heading);
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  text-transform: uppercase;
+}
+
+/* Scoreboard numerals: condensed, heavy, tabular. */
+.score-num {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .stat-num {

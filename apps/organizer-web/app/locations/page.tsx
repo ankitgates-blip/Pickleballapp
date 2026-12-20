@@ -317,8 +317,8 @@ export default async function LocationsPage({
           href="/locations"
           className={`stat-num inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
             selectedMonthParam === null
-              ? 'bg-navy-mid text-white'
-              : 'bg-navy-tint text-navy-deep hover:bg-navy-mid/20'
+              ? 'bg-accent text-on-accent'
+              : 'bg-navy-tint text-ink hover:bg-navy-mid/20'
           }`}
         >
           Month to date
@@ -331,8 +331,8 @@ export default async function LocationsPage({
               href={`/locations?month=${value}`}
               className={`stat-num inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
                 selectedMonthParam === value
-                  ? 'bg-navy-mid text-white'
-                  : 'bg-navy-tint text-navy-deep hover:bg-navy-mid/20'
+                  ? 'bg-accent text-on-accent'
+                  : 'bg-navy-tint text-ink hover:bg-navy-mid/20'
               }`}
             >
               {MONTH_ABBR[m - 1]} {year}

@@ -133,22 +133,22 @@ export default async function RosterPage({
         <h1 className={`text-2xl ${headingClass} mb-6`}>Review Roster Additions</h1>
 
         <div className={`${cardClass} mb-6`}>
-          <h2 className="text-lg font-bold text-slate-900 mb-2">
+          <h2 className="text-lg font-bold text-ink mb-2">
             Matched to existing person ({matched.length})
           </h2>
           <ul className="flex flex-wrap gap-2 mb-4">
             {matched.map((m, i) => (
-              <li key={i} className={`${pillClass} bg-navy-tint text-navy-deep`}>
+              <li key={i} className={`${pillClass} bg-navy-tint text-ink`}>
                 {m.name}
               </li>
             ))}
             {matched.length === 0 && <li className="text-sm text-muted">None</li>}
           </ul>
 
-          <h2 className="text-lg font-bold text-slate-900 mb-2">New people ({newNames.length})</h2>
+          <h2 className="text-lg font-bold text-ink mb-2">New people ({newNames.length})</h2>
           <ul className="flex flex-wrap gap-2 mb-4">
             {newNames.map((name, i) => (
-              <li key={i} className={`${pillClass} bg-amber-50 text-amber-800`}>
+              <li key={i} className={`${pillClass} bg-amber-400/10 text-amber-300`}>
                 {name}
               </li>
             ))}
@@ -235,13 +235,13 @@ export default async function RosterPage({
 
       {!isCompleted && role === 'owner' && (
         <div className={`${cardClass} mb-6`}>
-          <h2 className="text-lg font-bold text-slate-900 mb-2">League Details</h2>
+          <h2 className="text-lg font-bold text-ink mb-2">League Details</h2>
           <form action={updateTournamentDetailsWithId} className="flex flex-col sm:flex-row gap-3">
             <select
               name="venueId"
               required
               defaultValue={tournament?.venue_id ?? ''}
-              className="flex-1 rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="flex-1 rounded-lg border border-line bg-surface-2 text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
             >
               {(venues ?? []).map((v) => (
                 <option key={v.id} value={v.id}>
@@ -253,7 +253,7 @@ export default async function RosterPage({
               name="timeslot"
               required
               defaultValue={tournament?.timeslot ?? ''}
-              className="flex-1 rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="flex-1 rounded-lg border border-line bg-surface-2 text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
             >
               {TIME_SLOTS.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -268,7 +268,7 @@ export default async function RosterPage({
               placeholder="Max players"
               aria-label="Max players"
               defaultValue={tournament?.max_players ?? ''}
-              className="w-32 rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="w-32 rounded-lg border border-line bg-surface-2 text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
             />
             <SaveButton className={primaryButtonClass} pendingLabel="Saving…">
               Save
@@ -285,8 +285,8 @@ export default async function RosterPage({
 
       {!isCompleted && !rosterFull && availablePeople.length > 0 && (
         <div className={`${cardClass} mb-6`}>
-          <h2 className="text-lg font-bold text-slate-900 mb-2">Add Existing Players</h2>
-          <p className="text-sm text-slate-500 mb-3">
+          <h2 className="text-lg font-bold text-ink mb-2">Add Existing Players</h2>
+          <p className="text-sm text-ink-muted mb-3">
             Select players you've added before — no need to retype their names.
           </p>
           <form action={addExistingPeopleWithId} className="space-y-3">
@@ -294,7 +294,7 @@ export default async function RosterPage({
               {availablePeople.map((p) => (
                 <label
                   key={p.id}
-                  className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm cursor-pointer hover:border-navy-light"
+                  className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm cursor-pointer hover:border-navy-light"
                 >
                   <input type="checkbox" name="personIds" value={p.id} className="accent-navy-mid" />
                   {p.name}
@@ -310,14 +310,14 @@ export default async function RosterPage({
 
       {!isCompleted && !rosterFull && (
         <div className={`${cardClass} mb-6`}>
-          <h2 className="text-lg font-bold text-slate-900 mb-2">Add New Players</h2>
+          <h2 className="text-lg font-bold text-ink mb-2">Add New Players</h2>
           <form action={startAddPlayersWithId} className="space-y-3">
             <textarea
               name="names"
               rows={8}
               placeholder="One player name per line"
               required
-              className="w-full rounded-lg border border-slate-300 bg-card text-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-mid focus:border-navy-mid"
+              className="w-full rounded-lg border border-line bg-surface-2 text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
             />
             <SaveButton className={primaryButtonClass} pendingLabel="Adding…">
               Add Players
@@ -333,7 +333,7 @@ export default async function RosterPage({
       )}
 
       <div className={cardClass}>
-        <h2 className="text-lg font-bold text-slate-900 mb-2">
+        <h2 className="text-lg font-bold text-ink mb-2">
           Players ({(players ?? []).length}
           {tournament?.max_players ? `/${tournament.max_players}` : ''})
         </h2>
@@ -349,7 +349,7 @@ export default async function RosterPage({
             return (
               <li
                 key={p.id}
-                className="flex items-center justify-between gap-2 rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-navy-deep"
+                className="flex items-center justify-between gap-2 rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-ink"
               >
                 <span className="flex items-center gap-2.5 flex-wrap">
                   <PersonAvatar
@@ -365,7 +365,7 @@ export default async function RosterPage({
                 {!isCompleted && role === 'owner' && (
                   <form action={removePlayerForPlayer}>
                     <SaveButton
-                      className="text-xs font-semibold text-navy-mid hover:text-red-600 transition-colors disabled:opacity-50"
+                      className="text-xs font-semibold text-accent hover:text-rose-300 transition-colors disabled:opacity-50"
                       pendingLabel="Removing…"
                     >
                       Remove

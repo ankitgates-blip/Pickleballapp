@@ -18,10 +18,10 @@ const TIER_ROWS: { sample: number; range: string }[] = [
 // of what it means or how the bands are set.
 export default function ThreatTiersLegend() {
   return (
-    <div className="rounded-xl border border-[#2c4a7d] bg-[#16294e] p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="font-heading text-sm font-bold tracking-wide text-white">THREAT TIERS</h3>
-        <span className="text-[10px] font-bold tracking-widest text-slate-400">BADGE</span>
+        <span className="text-[10px] font-bold tracking-widest text-ink-muted">BADGE</span>
       </div>
       <div className="flex flex-col gap-2">
         {TIER_ROWS.map(({ sample, range }) => {
@@ -34,7 +34,7 @@ export default function ThreatTiersLegend() {
             >
               <div>
                 <div className="font-heading text-sm font-extrabold text-white">{tier.label}</div>
-                <div className="text-[11px] font-semibold text-slate-400">{range}</div>
+                <div className="text-[11px] font-semibold text-ink-muted">{range}</div>
               </div>
               <ThreatShieldBadge tier={tier} size={36} />
             </div>

@@ -15,10 +15,10 @@ import { isPickleturf } from '../components/venue';
 export type TournamentCardStatus = 'overdue' | 'today' | 'upcoming' | 'completed';
 
 const STATUS_META: Record<TournamentCardStatus, { rail: string; text: string; label: string; glyph: string }> = {
-  overdue: { rail: '#9f1239', text: '#f87171', label: 'OVERDUE', glyph: '●' },
-  today: { rail: '#bf5919', text: '#fdba74', label: 'TODAY', glyph: '●' },
-  upcoming: { rail: '#4a6ba8', text: '#8fa9d6', label: 'UPCOMING', glyph: '○' },
-  completed: { rail: '#a8874f', text: '#d6af36', label: 'COMPLETED', glyph: '✓' },
+  overdue: { rail: '#fb7185', text: '#fb7185', label: 'OVERDUE', glyph: '●' },
+  today: { rail: '#d4ff3a', text: '#d4ff3a', label: 'TODAY', glyph: '●' },
+  upcoming: { rail: '#2a3442', text: '#94a3b8', label: 'UPCOMING', glyph: '○' },
+  completed: { rail: '#d6af36', text: '#d6af36', label: 'COMPLETED', glyph: '✓' },
 };
 
 export type TournamentCardProps = {
@@ -60,26 +60,25 @@ export default function TournamentCard({
   const meta = STATUS_META[status];
   const isVenuePickleturf = isPickleturf(venue);
   return (
-    <div className="flex rounded-2xl border overflow-hidden" style={{ background: '#16294e', borderColor: '#4a6ba8', boxShadow: '0 8px 24px rgba(0,0,0,0.45)' }}>
+    <div className="flex rounded-2xl border border-line bg-surface overflow-hidden transition-colors hover:border-accent/50">
       <div className="w-1 flex-shrink-0" style={{ background: meta.rail }} />
       <div className="flex-1 min-w-0 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
-          <span className="text-[11px] font-bold tracking-wide font-heading whitespace-nowrap" style={{ color: meta.text }}>
+          <span className="text-xs font-bold tracking-[0.12em] whitespace-nowrap" style={{ color: meta.text }}>
             {meta.glyph} {meta.label} · {dateLabel}
           </span>
           <span
-            className="text-[10px] font-bold tracking-wide rounded-full px-2.5 py-1 whitespace-nowrap"
-            style={{ color: '#cbd5e1', background: '#1c3560', border: '1px solid #4a6ba8' }}
+            className="text-[11px] font-semibold rounded-md px-2 py-1 whitespace-nowrap text-ink bg-surface-2 border border-line"
           >
             {format}
           </span>
         </div>
 
-        <div className="font-heading font-bold text-lg text-white mb-2.5">{title}</div>
+        <div className="font-heading font-bold text-2xl leading-tight text-ink mb-2.5">{title}</div>
 
         {champion && (
           <>
-            <div className="h-px w-10 mb-2.5" style={{ background: 'linear-gradient(to right, #a8874f, transparent)' }} />
+            <div className="h-px w-10 mb-2.5" style={{ background: 'linear-gradient(to right, #d4ff3a, transparent)' }} />
             <div className="text-sm font-bold mb-0.5" style={{ color: '#fde68a' }} aria-label="Champion">
               🥇 {champion}
             </div>
@@ -93,20 +92,20 @@ export default function TournamentCard({
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 my-3">
           <div>
-            <div className="text-[9px] font-bold tracking-wide" style={{ color: '#94a3b8' }}>VENUE</div>
-            <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>{venue}</div>
+            <div className="text-[11px] font-semibold text-ink-muted">VENUE</div>
+            <div className="text-sm font-semibold">{venue}</div>
           </div>
           <div>
-            <div className="text-[9px] font-bold tracking-wide" style={{ color: '#94a3b8' }}>PLAYERS</div>
-            <div className="text-sm font-semibold flex items-center gap-1.5" style={{ color: '#e2e8f0' }}>
+            <div className="text-[11px] font-semibold text-ink-muted">PLAYERS</div>
+            <div className="text-sm font-semibold flex items-center gap-1.5">
               {playerCount}
               <PlayerCountBadge tournamentId={tournamentId} playerCount={playerCount} hideCount />
             </div>
           </div>
           {matchesCount !== undefined && (
             <div>
-              <div className="text-[9px] font-bold tracking-wide" style={{ color: '#94a3b8' }}>MATCHES</div>
-              <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>{matchesCount}</div>
+              <div className="text-[11px] font-semibold text-ink-muted">MATCHES</div>
+              <div className="text-sm font-semibold">{matchesCount}</div>
             </div>
           )}
           {isVenuePickleturf && (
@@ -121,7 +120,7 @@ export default function TournamentCard({
         </div>
 
         <div className="flex items-center justify-between mt-1">
-          <Link href={ctaHref} className="text-sm font-bold hover:underline" style={{ color: '#d6af36' }}>
+          <Link href={ctaHref} className="inline-flex items-center h-10 px-4 rounded-xl bg-accent text-on-accent text-sm font-bold hover:bg-accent-hover transition-colors">
             {ctaLabel} →
           </Link>
           {canCancel && (

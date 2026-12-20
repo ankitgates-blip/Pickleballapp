@@ -35,13 +35,13 @@ export default function RsvpRow({
   };
 
   return (
-    <li className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+    <li className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-3 py-2">
       <div>
-        <span className="font-semibold text-slate-900">{personName}</span>
+        <span className="font-semibold text-ink">{personName}</span>
         {statusLabel && (
-          <span className="ml-2 text-xs font-semibold text-navy-mid">{statusLabel}</span>
+          <span className="ml-2 text-xs font-semibold text-accent">{statusLabel}</span>
         )}
-        {state.error && <p className="text-xs text-red-600 mt-1">{state.error}</p>}
+        {state.error && <p className="text-xs text-rose-300 mt-1">{state.error}</p>}
       </div>
       {!isLocked && (
         <form action={formAction} className="flex gap-1.5 flex-shrink-0">
@@ -52,8 +52,8 @@ export default function RsvpRow({
             disabled={isPending}
             className={`text-xs font-semibold rounded-full px-2.5 py-1 disabled:opacity-50 ${
               currentStatus === 'in'
-                ? 'bg-green-600 text-white'
-                : 'bg-white border border-slate-300 text-slate-600'
+                ? 'bg-accent text-on-accent'
+                : 'bg-surface-2 border border-line text-ink-muted'
             }`}
           >
             I&apos;m In
@@ -67,7 +67,7 @@ export default function RsvpRow({
             className={`text-xs font-semibold rounded-full px-2.5 py-1 disabled:opacity-50 ${
               currentStatus === 'tentative'
                 ? 'bg-amber-500 text-white'
-                : 'bg-white border border-slate-300 text-slate-600'
+                : 'bg-surface-2 border border-line text-ink-muted'
             }`}
           >
             Tentative
@@ -81,7 +81,7 @@ export default function RsvpRow({
             className={`text-xs font-semibold rounded-full px-2.5 py-1 disabled:opacity-50 ${
               currentStatus === 'out'
                 ? 'bg-slate-500 text-white'
-                : 'bg-white border border-slate-300 text-slate-600'
+                : 'bg-surface-2 border border-line text-ink-muted'
             }`}
           >
             I&apos;m Out

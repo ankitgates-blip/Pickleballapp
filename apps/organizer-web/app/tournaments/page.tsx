@@ -160,16 +160,10 @@ export default async function TournamentsPage() {
       )}
 
       {hasAnyList && (
-        <div
-          className="-mx-4 px-4 pt-6 pb-8 sm:mx-0 sm:rounded-2xl sm:px-6"
-          style={{
-            backgroundImage:
-              'linear-gradient(180deg, #0c1830 0%, #0a1226 55%, #0c1830 100%), repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 32px), repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 32px)',
-          }}
-        >
+        <div className="pb-8">
           {upcoming.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-xl font-bold text-white mb-3 font-heading">Upcoming Leagues</h2>
+              <h2 className="text-xl font-bold text-ink mb-3 font-heading uppercase tracking-wide">Upcoming Leagues</h2>
               <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
                 {upcoming.map((t) => {
                   const playerCount = playerCountByTournament.get(t.id) ?? 0;
@@ -207,7 +201,7 @@ export default async function TournamentsPage() {
 
           {recentlyCompleted.length > 0 && (
             <div>
-              <h2 className="text-xl font-bold text-white mb-3 font-heading">Recently Completed</h2>
+              <h2 className="text-xl font-bold text-ink mb-3 font-heading uppercase tracking-wide">Recently Completed</h2>
               <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
                 {recentlyCompleted.map((t) => {
                   const playerCount = playerCountByTournament.get(t.id) ?? 0;

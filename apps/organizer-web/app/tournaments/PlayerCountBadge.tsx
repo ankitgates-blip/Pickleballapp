@@ -31,7 +31,7 @@ export default function PlayerCountBadge({
         </span>
       )}
       {newCount > 0 && (
-        <span className="inline-flex items-center rounded-full bg-brand-orange text-white text-[10px] font-extrabold px-2 py-0.5">
+        <span className="inline-flex items-center rounded-full bg-accent text-on-accent text-[10px] font-extrabold px-2 py-0.5">
           +{newCount} new
         </span>
       )}
