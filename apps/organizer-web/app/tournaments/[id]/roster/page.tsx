@@ -9,6 +9,7 @@ import { TIME_SLOTS, timeslotLabel } from '@/lib/tournament/timeslots';
 import { formatLabel, isIndividualFormat } from '@/lib/tournament/formats';
 import { buildRosterTeams, buildUnpairedPlayerNames } from '@/lib/tournament/rosterExport';
 import { isRosterFull } from '@/lib/tournament/capacity';
+import { groupRsvpNames } from '@/lib/tournament/signupUpdateMessage';
 import AlertBanner from '@/app/components/AlertBanner';
 import ThreatBadge from '@/app/components/ThreatBadge';
 import PersonAvatar from '@/app/components/PersonAvatar';
@@ -49,6 +50,7 @@ export default async function RosterPage({
     { data: teamsRaw },
     { data: allPeople },
     winData,
+    { data: rsvps },
   ] = await Promise.all([
     supabase
       .from('tournaments')
@@ -68,6 +70,11 @@ export default async function RosterPage({
       .eq('organizer_id', organizer.id)
       .order('name', { ascending: true }),
     fetchOrganizerWinData(supabase, organizer.id),
+    supabase
+      .from('league_rsvps')
+      .select('person_id, status, people(name)')
+      .eq('tournament_id', id)
+      .order('responded_at', { ascending: true }),
   ]);
 
   const isCompleted = Boolean(tournament?.completed_at);
@@ -104,6 +111,20 @@ export default async function RosterPage({
   );
   const hasTeams = rosterTeams.length > 0;
   const allPlayerNames = (players ?? []).map((p) => p.name);
+
+  // RSVP groups for the WhatsApp sign-up update. A confirmed spot is a players row; an
+  // 'in' RSVP with no players row is the waiting list (see the league_rsvps migration).
+  const rsvpGroups = groupRsvpNames(
+    (rsvps ?? []).map((r) => {
+      const person = r.people as { name: string } | { name: string }[] | null;
+      return {
+        personId: r.person_id as string,
+        status: r.status as 'in' | 'out' | 'tentative',
+        name: (Array.isArray(person) ? person[0]?.name : person?.name) ?? '',
+      };
+    }),
+    personIdsOnRoster
+  );
 
   const nameCounts = new Map<string, number>();
   for (const p of players ?? []) {
@@ -215,12 +236,14 @@ export default async function RosterPage({
           format={tournament?.format ?? ''}
           venueContactInfo={venueContactInfo}
         />
-        {(players ?? []).length > 0 && (
+        {((players ?? []).length > 0 || (rsvps ?? []).length > 0) && (
           <ShareSignupUpdateButton
             tournamentId={id}
             tournamentName={tournament?.name ?? ''}
-            maxPlayers={tournament?.max_players ?? null}
-            playerNames={(players ?? []).map((p) => p.name)}
+            inNames={allPlayerNames}
+            waitlistNames={rsvpGroups.waitlistNames}
+            tentativeNames={rsvpGroups.tentativeNames}
+            outNames={rsvpGroups.outNames}
           />
         )}
       </div>

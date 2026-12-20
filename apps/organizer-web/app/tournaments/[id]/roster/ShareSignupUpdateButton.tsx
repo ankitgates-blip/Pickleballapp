@@ -3,35 +3,38 @@
 import { useState } from 'react';
 import { outlineButtonClass } from '@/app/components/ui';
 import { shareOrCopyText } from '@/lib/share/shareText';
-import { slotsRemaining } from '@/lib/tournament/capacity';
+import { buildSignupUpdateMessage } from '@/lib/tournament/signupUpdateMessage';
 
 type ShareSignupUpdateButtonProps = {
   tournamentId: string;
   tournamentName: string;
-  maxPlayers: number | null;
-  playerNames: string[];
+  inNames: string[];
+  waitlistNames: string[];
+  tentativeNames: string[];
+  outNames: string[];
 };
 
 export default function ShareSignupUpdateButton({
   tournamentId,
   tournamentName,
-  maxPlayers,
-  playerNames,
+  inNames,
+  waitlistNames,
+  tentativeNames,
+  outNames,
 }: ShareSignupUpdateButtonProps) {
   const [status, setStatus] = useState<'idle' | 'sharing' | 'copied' | 'error'>('idle');
 
   const handleClick = async () => {
     setStatus('sharing');
     try {
-      const url = `${window.location.origin}/t/${tournamentId}`;
-      const remaining = slotsRemaining(maxPlayers, playerNames.length);
-      const countLabel =
-        maxPlayers != null
-          ? `${playerNames.length}/${maxPlayers} signed up`
-          : `${playerNames.length} signed up`;
-      const remainingLabel =
-        remaining != null ? ` ${remaining} spot${remaining === 1 ? '' : 's'} left!` : '';
-      const text = `🏓 ${tournamentName}: ${countLabel} — ${playerNames.join(', ')}.${remainingLabel} Join: ${url}`;
+      const text = buildSignupUpdateMessage({
+        tournamentName,
+        inNames,
+        waitlistNames,
+        tentativeNames,
+        outNames,
+        link: `${window.location.origin}/t/${tournamentId}`,
+      });
       const result = await shareOrCopyText(text, tournamentName);
       setStatus(result === 'copied' ? 'copied' : 'idle');
     } catch (err) {
