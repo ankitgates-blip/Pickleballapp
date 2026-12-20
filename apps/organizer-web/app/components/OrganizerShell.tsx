@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut } from '@/app/login/actions';
+import { LogOut, Settings } from 'lucide-react';
 import SaveButton from './SaveButton';
 
 function PersonIcon({ active }: { active?: boolean }) {
@@ -140,20 +141,22 @@ export default function OrganizerShell({
                   aria-label="Settings"
                   className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-muted hover:text-ink hover:border-accent/60 transition-colors"
                 >
-                  <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
-                  </svg>
+                  <Settings aria-hidden size={18} />
                 </Link>
               )}
-              <form action={signOut}>
-                <SaveButton
-                  className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-ink-muted hover:text-ink hover:border-accent/60 transition-colors disabled:opacity-50"
-                  pendingLabel="Signing out…"
-                >
-                  Sign out
-                </SaveButton>
-              </form>
+              {/* Owners sign out from Settings; guests can't open Settings, so they keep
+                  a compact icon button here. */}
+              {role !== 'owner' && (
+                <form action={signOut}>
+                  <SaveButton
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink-muted hover:text-ink hover:border-accent/60 transition-colors disabled:opacity-50"
+                    pendingLabel="…"
+                    ariaLabel="Sign out"
+                  >
+                    <LogOut aria-hidden size={18} />
+                  </SaveButton>
+                </form>
+              )}
             </div>
           )}
         </div>

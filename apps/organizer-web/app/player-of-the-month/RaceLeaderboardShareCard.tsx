@@ -1,5 +1,6 @@
 'use client';
 
+import { Share2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { shareOrDownloadFile, sanitizeFileNamePart } from '@/lib/pdf/pdfShare';
 import { threatTierFor } from '@/lib/stats/threatLevel';
@@ -599,7 +600,7 @@ export default function RaceLeaderboardShareCard({
         </svg>
       </div>
       <button type="button" onClick={handleDownload} disabled={status === 'generating'} className={outlineButtonClass}>
-        {status === 'generating' ? 'Generating…' : `📤 Share ${venueName} Race`}
+        {status === 'generating' ? 'Generating…' : <><Share2 aria-hidden size={16} className="mr-2 shrink-0" />Share {venueName} Race</>}
       </button>
       {status === 'error' && (
         <p className="text-xs text-red-600 mt-1.5">Couldn&apos;t generate the image. Try again.</p>

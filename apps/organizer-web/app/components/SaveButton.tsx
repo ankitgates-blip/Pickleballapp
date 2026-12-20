@@ -7,10 +7,12 @@ export default function SaveButton({
   children,
   pendingLabel,
   className,
+  ariaLabel,
 }: {
   children: React.ReactNode;
   pendingLabel: string;
   className: string;
+  ariaLabel?: string;
 }) {
   const { pending } = useFormStatus();
   const [showSaved, setShowSaved] = useState(false);
@@ -27,7 +29,7 @@ export default function SaveButton({
 
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="submit" disabled={pending} className={className}>
+      <button type="submit" disabled={pending} className={className} aria-label={ariaLabel}>
         {pending ? pendingLabel : children}
       </button>
       {showSaved && <span className="text-xs font-semibold text-accent">✓ Saved</span>}

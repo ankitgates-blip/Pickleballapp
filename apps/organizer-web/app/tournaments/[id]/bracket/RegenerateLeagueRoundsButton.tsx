@@ -1,5 +1,6 @@
 'use client';
 
+import { RefreshCw } from 'lucide-react';
 import { useTransition } from 'react';
 import { accentButtonClass } from '@/app/components/ui';
 
@@ -26,7 +27,7 @@ export default function RegenerateLeagueRoundsButton({
 
   return (
     <button type="button" onClick={handleClick} disabled={isPending} className={accentButtonClass}>
-      {isPending ? 'Regenerating…' : '🔄 Regenerate All Rounds'}
+      {isPending ? 'Regenerating…' : <><RefreshCw aria-hidden size={16} className="mr-2 shrink-0" />Regenerate All Rounds</>}
     </button>
   );
 }

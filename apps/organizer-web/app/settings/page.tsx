@@ -3,6 +3,8 @@ import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
 import SaveButton from '@/app/components/SaveButton';
 import { cardClass, inputClass, primaryButtonClass, headingClass } from '@/app/components/ui';
+import { signOut } from '@/app/login/actions';
+import { outlineButtonClass } from '@/app/components/ui';
 import { addGuestInvite, removeGuestInvite, removeGuestMember } from './actions';
 
 export default async function SettingsPage() {
@@ -77,6 +79,13 @@ export default async function SettingsPage() {
           <p className="text-sm text-page-ink-muted">No guests yet.</p>
         )}
       </div>
+
+      <h2 className={`text-xl ${headingClass} mt-10 mb-3`}>Account</h2>
+      <form action={signOut}>
+        <SaveButton className={outlineButtonClass} pendingLabel="Signing out…">
+          Sign out
+        </SaveButton>
+      </form>
     </OrganizerShell>
   );
 }

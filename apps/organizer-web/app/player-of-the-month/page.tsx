@@ -1,4 +1,5 @@
 // apps/organizer-web/app/player-of-the-month/page.tsx
+import { Flag, Trophy } from 'lucide-react';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import { lockMissingPlayerOfTheMonthWinners } from './lockMissingWinners';
 import { rankMonthlyCandidates, rankMonthlyCandidatesByPoints } from '@/lib/stats/playerOfTheMonth';
@@ -261,7 +262,7 @@ export default async function PlayerOfTheMonthPage() {
           <div className={`${cardClass} mb-4`}>
             <h3 className={sectionKickerClass}>
               <span className="inline-block w-[3px] h-4 rounded-full bg-gold-bright" />
-              🏆 Player of the Month
+              <Trophy aria-hidden size={14} />Player of the Month
             </h3>
             {winnerPerson ? (
               <PlayerOfTheMonthCard
@@ -293,7 +294,7 @@ export default async function PlayerOfTheMonthPage() {
 
           <h3 className={sectionKickerClass}>
             <span className="inline-block w-[3px] h-4 rounded-full bg-gold-bright" />
-            🏁 Race to Player of the Month — {MONTH_NAMES[currentMonth - 1]} {currentYear}
+            <Flag aria-hidden size={14} />Race to Player of the Month — {MONTH_NAMES[currentMonth - 1]} {currentYear}
           </h3>
           <div className={race.length > 0 ? '' : cardClass}>
             {race.length === 0 ? (

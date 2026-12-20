@@ -1,5 +1,6 @@
 'use client';
 
+import { Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { newSignupsSince, rosterSeenCountKey } from '@/lib/signup/newSignupsSince';
 
@@ -27,7 +28,7 @@ export default function PlayerCountBadge({
     <span className="inline-flex items-center gap-1.5">
       {!hideCount && (
         <span>
-          👥 {playerCount} player{playerCount === 1 ? '' : 's'}
+          <Users aria-hidden size={14} className="mr-1 inline-block align-[-2px]" />{playerCount} player{playerCount === 1 ? '' : 's'}
         </span>
       )}
       {newCount > 0 && (
