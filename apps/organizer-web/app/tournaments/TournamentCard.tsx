@@ -15,10 +15,10 @@ import { isPickleturf } from '../components/venue';
 export type TournamentCardStatus = 'overdue' | 'today' | 'upcoming' | 'completed';
 
 const STATUS_META: Record<TournamentCardStatus, { rail: string; text: string; label: string; glyph: string }> = {
-  overdue: { rail: '#fb7185', text: '#fb7185', label: 'OVERDUE', glyph: '●' },
-  today: { rail: '#d4ff3a', text: '#d4ff3a', label: 'TODAY', glyph: '●' },
-  upcoming: { rail: '#2a3442', text: '#94a3b8', label: 'UPCOMING', glyph: '○' },
-  completed: { rail: '#d6af36', text: '#d6af36', label: 'COMPLETED', glyph: '✓' },
+  overdue: { rail: 'var(--nc-loss)', text: 'var(--nc-loss)', label: 'OVERDUE', glyph: '●' },
+  today: { rail: 'var(--nc-accent)', text: 'var(--nc-accent)', label: 'TODAY', glyph: '●' },
+  upcoming: { rail: 'var(--nc-tint-2)', text: 'var(--nc-ink-muted)', label: 'UPCOMING', glyph: '○' },
+  completed: { rail: 'var(--nc-gold-bright)', text: 'var(--nc-gold-bright)', label: 'COMPLETED', glyph: '✓' },
 };
 
 export type TournamentCardProps = {
@@ -78,12 +78,12 @@ export default function TournamentCard({
 
         {champion && (
           <>
-            <div className="h-px w-10 mb-2.5" style={{ background: 'linear-gradient(to right, #d4ff3a, transparent)' }} />
-            <div className="text-sm font-bold mb-0.5" style={{ color: '#fde68a' }} aria-label="Champion">
+            <div className="h-px w-10 mb-2.5" style={{ background: 'linear-gradient(to right, var(--nc-accent), transparent)' }} />
+            <div className="text-sm font-bold mb-0.5" style={{ color: 'var(--nc-gold-highlight)' }} aria-label="Champion">
               🥇 {champion}
             </div>
             {runnerUp && (
-              <div className="text-sm mb-2.5" style={{ color: '#cbd5e1' }} aria-label="Runner-up">
+              <div className="text-sm mb-2.5" style={{ color: 'var(--nc-ink-muted)' }} aria-label="Runner-up">
                 🥈 {runnerUp}
               </div>
             )}

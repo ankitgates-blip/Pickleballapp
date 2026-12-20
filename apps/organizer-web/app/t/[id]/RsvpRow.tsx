@@ -41,7 +41,7 @@ export default function RsvpRow({
         {statusLabel && (
           <span className="ml-2 text-xs font-semibold text-accent">{statusLabel}</span>
         )}
-        {state.error && <p className="text-xs text-rose-300 mt-1">{state.error}</p>}
+        {state.error && <p className="text-xs text-loss mt-1">{state.error}</p>}
       </div>
       {!isLocked && (
         <form action={formAction} className="flex gap-1.5 flex-shrink-0">

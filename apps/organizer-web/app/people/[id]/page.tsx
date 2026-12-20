@@ -415,7 +415,7 @@ export default async function PersonDetailPage({
       {signatureShotBadges.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-6">
           {signatureShotBadges.map((b) => (
-            <span key={b.value} className={`${pillClass} bg-amber-400/10 text-amber-300`}>
+            <span key={b.value} className={`${pillClass} bg-amber-400/10 text-warn`}>
               {b.emoji} {b.skillName} — {b.funnyName}
             </span>
           ))}
@@ -471,7 +471,7 @@ export default async function PersonDetailPage({
               {person.photo_url && (
                 <form action={removePersonPhotoWithId}>
                   <SaveButton
-                    className="text-xs font-semibold text-rose-300 hover:underline"
+                    className="text-xs font-semibold text-loss hover:underline"
                     pendingLabel="Removing…"
                   >
                     Remove photo
@@ -652,7 +652,7 @@ export default async function PersonDetailPage({
               <div className="text-[11px] text-ink-muted">Games won</div>
             </div>
             <div className="flex-1 rounded-2xl bg-gradient-to-br from-accent/10 to-surface border-2 border-accent/50 p-3 flex flex-col items-center justify-center text-center">
-              <div className="stat-num text-xl font-extrabold text-amber-300">
+              <div className="stat-num text-xl font-extrabold text-warn">
                 {thisMonth.tournamentsWon}
               </div>
               <div className="text-[11px] text-ink-muted">Leagues won</div>
@@ -828,7 +828,7 @@ export default async function PersonDetailPage({
                     </span>
                   )}
                   {impact?.kind === 'upset' && (
-                    <span className="text-[11px] font-bold text-amber-300 bg-amber-400/10 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    <span className="text-[11px] font-bold text-warn bg-amber-400/10 rounded-full px-2 py-0.5 whitespace-nowrap">
                       ⚔️ Upset win
                     </span>
                   )}
@@ -849,8 +849,8 @@ export default async function PersonDetailPage({
 
       {role === 'owner' && (
         <div className={`${cardClass} border-rose-500/30 bg-rose-500/10 mb-6 max-w-md`}>
-          <h2 className="text-sm font-bold text-rose-300 mb-1">Danger Zone</h2>
-          <p className="text-xs text-rose-300 mb-3">
+          <h2 className="text-sm font-bold text-loss mb-1">Danger Zone</h2>
+          <p className="text-xs text-loss mb-3">
             Permanently deletes this player from the database — not just this profile, but
             every tournament roster, team, and match they're part of. Use this to remove a
             wrongly-created or misspelled player, not to undo a real result.

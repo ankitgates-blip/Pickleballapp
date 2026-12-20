@@ -7,14 +7,15 @@ import { usePathname } from 'next/navigation';
 import { signOut } from '@/app/login/actions';
 import { LogOut, Settings } from 'lucide-react';
 import SaveButton from './SaveButton';
+import ThemeToggle from './ThemeToggle';
 
 function PersonIcon({ active }: { active?: boolean }) {
   if (active) {
     return (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
         <rect x="3" y="4" width="18" height="16" rx="4" fill="currentColor" />
-        <circle cx="12" cy="10.25" r="2.75" fill="#0b0f14" />
-        <path d="M6.75 17c0-2.21 2.35-3.5 5.25-3.5s5.25 1.29 5.25 3.5" stroke="#0b0f14" strokeWidth={2} strokeLinecap="round" />
+        <circle cx="12" cy="10.25" r="2.75" fill="var(--nc-nav)" />
+        <path d="M6.75 17c0-2.21 2.35-3.5 5.25-3.5s5.25 1.29 5.25 3.5" stroke="var(--nc-nav)" strokeWidth={2} strokeLinecap="round" />
       </svg>
     );
   }
@@ -77,7 +78,7 @@ function LeaguesIcon({ active }: { active?: boolean }) {
     return (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
         <rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="currentColor" />
-        <path d="M3.5 9.5h17" stroke="#0b0f14" strokeWidth={2} />
+        <path d="M3.5 9.5h17" stroke="var(--nc-nav)" strokeWidth={2} />
         <path d="M8 3v4M16 3v4" stroke="currentColor" strokeWidth={2} strokeLinecap="round" />
       </svg>
     );
@@ -135,6 +136,7 @@ export default function OrganizerShell({
           {organizerName && (
             <div className="flex items-center gap-2">
               <span className="text-sm text-ink-muted hidden sm:inline mr-1">Hi, {organizerName}</span>
+              <ThemeToggle />
               {role === 'owner' && (
                 <Link
                   href="/settings"
@@ -178,7 +180,7 @@ export default function OrganizerShell({
         {children}
       </main>
       <nav
-        className="fixed bottom-0 left-0 right-0 flex text-ink bg-[#0f141b] border-t border-line z-20"
+        className="fixed bottom-0 left-0 right-0 flex text-ink bg-nav border-t border-line z-20"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <Link
@@ -201,7 +203,7 @@ export default function OrganizerShell({
         </Link>
         <Link href="/tournaments/new" className="relative flex-1 flex flex-col items-center">
           <span className="absolute -top-[18px] flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-accent border-4 border-background shadow-[0_0_0_1px_rgba(212,255,58,0.35)]">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0b0f14" strokeWidth={3} strokeLinecap="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--nc-on-accent)" strokeWidth={3} strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
           </span>

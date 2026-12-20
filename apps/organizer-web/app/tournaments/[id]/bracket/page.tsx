@@ -444,7 +444,7 @@ export default async function BracketPage({
                   {isCustom && !isComplete && role === 'owner' && (
                     <form action={removeCustomMatchForMatch} className="mt-2 pl-1">
                       <SaveButton
-                        className="text-xs font-semibold text-rose-300 hover:text-rose-300 underline"
+                        className="text-xs font-semibold text-loss hover:text-loss underline"
                         pendingLabel="Removing…"
                       >
                         Remove match
@@ -803,7 +803,7 @@ export default async function BracketPage({
             </p>
           )}
           {(isDynamicMode ? playerCount < 4 : customFixedTeamCount < 2) ? (
-            <p className="text-sm text-rose-300">
+            <p className="text-sm text-loss">
               {isDynamicMode
                 ? 'Need at least 4 players before you can add a match.'
                 : 'Need at least 2 teams before you can add a match — go back and pair more teams first.'}

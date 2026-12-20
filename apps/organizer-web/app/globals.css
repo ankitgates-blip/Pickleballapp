@@ -5,6 +5,47 @@
      scoreboard-style condensed numerals. See docs/superpowers/specs/2026-12-20-night-court-redesign-design.md */
   --background: #0b0f14;
   --foreground: #f1f5f9;
+  --nc-surface: #151b23;
+  --nc-surface-2: #0b0f14;
+  --nc-line: #232c38;
+  --nc-ink: #f1f5f9;
+  --nc-ink-muted: #94a3b8;
+  --nc-accent: #d4ff3a;
+  --nc-accent-hover: #e4ff7a;
+  --nc-on-accent: #0b0f14;
+  --nc-tint: #1c2430;
+  --nc-tint-2: #2a3442;
+  --nc-accent-deep: #b8e02a;
+  --nc-gold-bright: #d6af36;
+  --nc-gold-highlight: #fde68a;
+  --nc-loss: #fb7185;
+  --nc-nav: #0f141b;
+  --nc-warn: #fcd34d;
+  color-scheme: dark;
+}
+
+/* Daylight: high-contrast light theme for outdoor courts in full sun. Lime drops to
+   a deep olive so it stays readable as text on white, and buttons flip to white text. */
+:root[data-theme='daylight'] {
+  --background: #f5f6f2;
+  --foreground: #0f172a;
+  --nc-surface: #ffffff;
+  --nc-surface-2: #eef1ea;
+  --nc-line: #d6dbe1;
+  --nc-ink: #0f172a;
+  --nc-ink-muted: #475569;
+  --nc-accent: #4d7c0f;
+  --nc-accent-hover: #3f6212;
+  --nc-on-accent: #ffffff;
+  --nc-tint: #eef1ea;
+  --nc-tint-2: #d6dbe1;
+  --nc-accent-deep: #3f6212;
+  --nc-gold-bright: #a16207;
+  --nc-gold-highlight: #854d0e;
+  --nc-loss: #e11d48;
+  --nc-nav: #ffffff;
+  --nc-warn: #b45309;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -14,37 +55,39 @@
   --font-heading: var(--font-barlow-condensed);
 
   /* Core Night Court tokens */
-  --color-surface: #151b23;     /* raised cards */
-  --color-surface-2: #0b0f14;   /* inset wells inside a card, inputs */
-  --color-line: #232c38;        /* hairlines and card borders */
-  --color-ink: #f1f5f9;         /* primary text on any dark surface */
-  --color-ink-muted: #94a3b8;   /* secondary text on any dark surface */
-  --color-accent: #d4ff3a;      /* lime ball: primary actions, live state, links */
-  --color-accent-hover: #e4ff7a;
-  --color-on-accent: #0b0f14;   /* text sitting on the lime accent */
+  --color-surface: var(--nc-surface);     /* raised cards */
+  --color-surface-2: var(--nc-surface-2); /* inset wells inside a card, inputs */
+  --color-line: var(--nc-line);           /* hairlines and card borders */
+  --color-ink: var(--nc-ink);             /* primary text on any surface */
+  --color-ink-muted: var(--nc-ink-muted); /* secondary text on any surface */
+  --color-accent: var(--nc-accent);       /* lime ball: primary actions, live state, links */
+  --color-accent-hover: var(--nc-accent-hover);
+  --color-on-accent: var(--nc-on-accent); /* text sitting on the accent */
+  --color-nav: var(--nc-nav);             /* bottom navigation bar */
+  --color-warn: var(--nc-warn);           /* warnings and cautions */
 
   /* Legacy names, re-pointed at the Night Court palette so older call sites
      render in the new look without each being rewritten. */
-  --color-navy-deep: #0b0f14;
-  --color-navy-mid: #1c2430;
-  --color-navy-light: #2a3442;
-  --color-navy-tint: #1c2430;
-  --color-gold: #d4ff3a;
-  --color-brand-orange: #d4ff3a;
-  --color-brand-orange-deep: #b8e02a;
-  --color-gold-bright: #d6af36;
-  --color-gold-highlight: #fde68a;
+  --color-navy-deep: var(--background);
+  --color-navy-mid: var(--nc-tint);
+  --color-navy-light: var(--nc-tint-2);
+  --color-navy-tint: var(--nc-tint);
+  --color-gold: var(--nc-accent);
+  --color-brand-orange: var(--nc-accent);
+  --color-brand-orange-deep: var(--nc-accent-deep);
+  --color-gold-bright: var(--nc-gold-bright);
+  --color-gold-highlight: var(--nc-gold-highlight);
   --color-silver: #a7a7ad;
   --color-silver-light: #d7d7d7;
   --color-bronze: #a77044;
   --color-bronze-dark: #824a02;
-  --color-win: #d4ff3a;
-  --color-loss: #fb7185;
-  --color-ball: #d4ff3a;
-  --color-muted: #94a3b8;
-  --color-card: #151b23;
-  --color-page-ink: #f1f5f9;
-  --color-page-ink-muted: #94a3b8;
+  --color-win: var(--nc-accent);
+  --color-loss: var(--nc-loss);
+  --color-ball: var(--nc-accent);
+  --color-muted: var(--nc-ink-muted);
+  --color-card: var(--nc-surface);
+  --color-page-ink: var(--nc-ink);
+  --color-page-ink-muted: var(--nc-ink-muted);
 }
 
 body {

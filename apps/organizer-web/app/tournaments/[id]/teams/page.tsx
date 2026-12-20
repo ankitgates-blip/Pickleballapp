@@ -203,7 +203,7 @@ export default async function TeamsPage({
                 {role === 'owner' && (
                   <form action={removeTeamForTeam}>
                     <SaveButton
-                      className="text-xs font-semibold text-accent hover:text-rose-300 transition-colors disabled:opacity-50"
+                      className="text-xs font-semibold text-accent hover:text-loss transition-colors disabled:opacity-50"
                       pendingLabel="Removing…"
                     >
                       Remove

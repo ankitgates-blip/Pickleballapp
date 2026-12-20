@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Barlow_Condensed } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
 
 const inter = Inter({
@@ -18,14 +19,17 @@ export const metadata: Metadata = {
   description: "Run pickleball leagues in Dubai",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Daylight theme is opt-in per device, remembered in a cookie set by ThemeToggle.
+  const isDaylight = (await cookies()).get("theme")?.value === "daylight";
   return (
     <html
       lang="en"
+      data-theme={isDaylight ? "daylight" : undefined}
       className={`${inter.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

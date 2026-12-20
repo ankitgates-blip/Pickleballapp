@@ -22,7 +22,7 @@ export default function JoinLeagueForm({ tournamentId }: { tournamentId: string 
           required
           className={inputClass}
         />
-        {state.error && <p className="text-sm text-rose-300 mt-1.5">{state.error}</p>}
+        {state.error && <p className="text-sm text-loss mt-1.5">{state.error}</p>}
       </div>
       <button
         type="submit"
