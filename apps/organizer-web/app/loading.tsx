@@ -5,7 +5,7 @@ export default function Loading() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-deep via-navy-mid to-navy-light">
       <Image
         src="/logo.png"
-        alt="PicklerAlly DXB"
+        alt="PickleRally DXB"
         width={100}
         height={100}
         className="rounded-full animate-pulse object-cover"

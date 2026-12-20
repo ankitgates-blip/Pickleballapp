@@ -20,7 +20,7 @@ export default async function LoginPage({
       />
       <div className="relative w-full max-w-md space-y-6">
         <div className="text-center">
-          <Image src="/logo.png" alt="PicklerAlly DXB" width={64} height={64} className="mx-auto mb-4 rounded-full ring-2 ring-accent object-cover" />
+          <Image src="/logo.png" alt="PickleRally DXB" width={64} height={64} className="mx-auto mb-4 rounded-full ring-2 ring-accent object-cover" />
           <h1 className="font-heading font-extrabold text-5xl leading-none tracking-wide text-ink">
             PICKLE<span className="text-accent">RALLY</span>
             <span className="block text-base font-bold text-ink-muted tracking-[0.3em] mt-2">DXB</span>

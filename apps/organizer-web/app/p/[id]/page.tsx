@@ -1,6 +1,7 @@
 // apps/organizer-web/app/p/[id]/page.tsx
 import HeadToHeadLists from '@/app/components/HeadToHeadLists';
 import Image from 'next/image';
+import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { buildPersonMatchRecords } from '@/lib/stats/buildPersonMatchRecords';
 import { computePersonStats } from '@/lib/stats/personStats';
@@ -21,6 +22,21 @@ import AchievementsGrid from '@/app/components/AchievementsGrid';
 import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const MENTOR_GAP = 15; // percentage points a partner's overall win% must trail yours by to count as "carrying" them
+
+// Link preview when a player's page is shared on WhatsApp.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: p } = await supabase.from('people').select('name, nickname').eq('id', id).single();
+  if (!p) return { title: 'Player not found · PickleRally DXB' };
+  const title = p.nickname ? `${p.name} (${p.nickname})` : p.name;
+  const description = 'Player card, win rate, head-to-head records and match history on PickleRally DXB.';
+  return {
+    title: `${title} · PickleRally DXB`,
+    description,
+    openGraph: { title, description, type: 'profile', siteName: 'PickleRally DXB', images: ['/logo.png'] },
+  };
+}
 
 export default async function PublicPersonPage({
   params,
@@ -296,7 +312,7 @@ export default async function PublicPersonPage({
           style={{ background: 'radial-gradient(circle at 35% 35%, #d4ff3a, transparent 70%)' }}
         />
         <div className="relative max-w-2xl mx-auto px-4 py-6 text-center">
-          <Image src="/logo.png" alt="PicklerAlly DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
+          <Image src="/logo.png" alt="PickleRally DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
           {person.photo_url && (
             <div className="flex justify-center mb-2">
               <PersonAvatar photoUrl={person.photo_url} name={person.name} size={64} />

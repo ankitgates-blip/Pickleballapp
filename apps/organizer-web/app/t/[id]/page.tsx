@@ -1,5 +1,8 @@
 // apps/organizer-web/app/t/[id]/page.tsx
-import { Clock, MapPin } from 'lucide-react';
+import { CalendarPlus, Clock, MapPin } from 'lucide-react';
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { googleCalendarUrl, venueMapUrl } from '@/lib/tournament/calendar';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createClient } from '@/lib/supabase/server';
@@ -20,6 +23,28 @@ const STAGE_LABELS: Record<string, string> = {
   semifinal: 'Semifinal',
   final: 'Final',
 };
+
+// Rich link preview when the join link is shared on WhatsApp; the image itself comes
+// from opengraph-image.tsx next to this page.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: t } = await supabase
+    .from('tournaments')
+    .select('name, date, timeslot, venues(name)')
+    .eq('id', id)
+    .single();
+  if (!t) return { title: 'League not found · PickleRally DXB' };
+  const venue = t.venues as { name: string } | { name: string }[] | null;
+  const venueName = Array.isArray(venue) ? (venue[0]?.name ?? '') : (venue?.name ?? '');
+  const description = `${t.date} · ${venueName} · ${timeslotLabel(t.timeslot)}. Tap to join, see who's playing and follow live scores.`;
+  return {
+    title: `${t.name} · PickleRally DXB`,
+    description,
+    openGraph: { title: t.name, description, type: 'website', siteName: 'PickleRally DXB' },
+    twitter: { card: 'summary_large_image', title: t.name, description },
+  };
+}
 
 export default async function PublicTournamentPage({
   params,
@@ -109,6 +134,8 @@ export default async function PublicTournamentPage({
       .filter((p): p is typeof p & { person_id: string } => p.person_id !== null)
       .map((p) => p.person_id)
   );
+  const requestHeaders = await headers();
+  const origin = `${requestHeaders.get('x-forwarded-proto') ?? 'https'}://${requestHeaders.get('host') ?? ''}`;
   const isRsvpLocked = isLeaguePlayoffs && new Date(`${tournament.date}T17:00:00+04:00`) <= new Date();
 
   return (
@@ -120,11 +147,46 @@ export default async function PublicTournamentPage({
           style={{ background: 'radial-gradient(circle at 35% 35%, #d4ff3a, transparent 70%)' }}
         />
         <div className="relative max-w-2xl mx-auto px-4 py-6 text-center">
-          <Image src="/logo.png" alt="PicklerAlly DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
+          <Image src="/logo.png" alt="PickleRally DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
           <h1 className="text-2xl font-bold tracking-tight">{tournament.name}</h1>
           <p className="text-ink-muted text-sm mt-1 font-medium">
             {tournament.date} · <MapPin aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{venueName} · <Clock aria-hidden size={14} className="inline-block align-[-2px] mr-0.5" />{timeslotLabel(tournament.timeslot)}
           </p>
+          {!tournament.completed_at && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={googleCalendarUrl({
+                  title: tournament.name,
+                  date: tournament.date,
+                  timeslot: tournament.timeslot,
+                  location: `${venueName}, Dubai`,
+                  url: `${origin}/t/${id}`,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface-2 px-3.5 text-sm font-semibold text-ink hover:border-accent/60"
+              >
+                <CalendarPlus aria-hidden size={16} className="mr-2" />
+                Google Calendar
+              </a>
+              <a
+                href={`/t/${id}/calendar.ics`}
+                className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface-2 px-3.5 text-sm font-semibold text-ink hover:border-accent/60"
+              >
+                <CalendarPlus aria-hidden size={16} className="mr-2" />
+                Apple / Outlook
+              </a>
+              <a
+                href={venueMapUrl(venueName)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface-2 px-3.5 text-sm font-semibold text-ink hover:border-accent/60"
+              >
+                <MapPin aria-hidden size={16} className="mr-2" />
+                Directions
+              </a>
+            </div>
+          )}
         </div>
       </header>
 

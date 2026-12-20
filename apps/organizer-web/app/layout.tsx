@@ -14,7 +14,16 @@ const barlowCondensed = Barlow_Condensed({
   weight: ["600", "700", "800"],
 });
 
+// Absolute base for link-preview images. Vercel provides the production domain;
+// NEXT_PUBLIC_SITE_URL overrides it (e.g. for a custom domain).
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "PICKLERALLY DXB",
   description: "Run pickleball leagues in Dubai",
 };
