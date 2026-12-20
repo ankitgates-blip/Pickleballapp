@@ -10,6 +10,7 @@ import PersonAvatar from '@/app/components/PersonAvatar';
 import SaveButton from '@/app/components/SaveButton';
 import ThreatBadge from '@/app/components/ThreatBadge';
 import ThreatTiersLegend from '@/app/components/ThreatTiersLegend';
+import HeadToHeadLists from '@/app/components/HeadToHeadLists';
 import PlayerStatsCard from '@/app/components/PlayerStatsCard';
 import { buildPersonMatchRecords } from '@/lib/stats/buildPersonMatchRecords';
 import { winPercentageFromRecords } from '@/lib/stats/winRate';
@@ -795,6 +796,7 @@ export default async function PersonDetailPage({
             )}
           </div>
         </div>
+        <HeadToHeadLists partners={stats.partners} opponents={stats.opponents} nameFor={nameFor} />
       </div>
 
       <div className={cardClass}>

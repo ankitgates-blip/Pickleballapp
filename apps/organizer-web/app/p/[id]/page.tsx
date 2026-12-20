@@ -1,4 +1,5 @@
 // apps/organizer-web/app/p/[id]/page.tsx
+import HeadToHeadLists from '@/app/components/HeadToHeadLists';
 import Image from 'next/image';
 import { createClient } from '@/lib/supabase/server';
 import { buildPersonMatchRecords } from '@/lib/stats/buildPersonMatchRecords';
@@ -493,6 +494,7 @@ export default async function PublicPersonPage({
               )}
             </div>
           </div>
+          <HeadToHeadLists partners={stats.partners} opponents={stats.opponents} nameFor={nameFor} />
         </div>
 
         <div className={cardClass}>
