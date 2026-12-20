@@ -3,16 +3,60 @@
 import PersonAvatar from '@/app/components/PersonAvatar';
 import { cardClass } from '@/app/components/ui';
 import { formatMoney, type AuctionPlayerRow, type AuctionView } from '@/lib/auction/view';
+import { TIER_LABEL } from '@/lib/auction/tiers';
 
-export function OnTheBlock({ view, currency, compact = false }: { view: AuctionView; currency: string; compact?: boolean }) {
+export const CALL_LABEL = ['', 'Going once…', 'Going twice…'] as const;
+
+export function TierPill({ tier }: { tier: AuctionPlayerRow['tier'] }) {
+  if (!tier) return null;
+  const tone =
+    tier === 'marquee'
+      ? 'bg-accent text-on-accent'
+      : tier === 'gold'
+        ? 'bg-gold-bright/20 text-gold-bright'
+        : tier === 'silver'
+          ? 'bg-silver/20 text-silver'
+          : 'bg-bronze/25 text-bronze';
+  return <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${tone}`}>{TIER_LABEL[tier]}</span>;
+}
+
+export function BidHistory({ view, currency, limit = 6 }: { view: AuctionView; currency: string; limit?: number }) {
+  if (view.bids.length === 0) return null;
+  return (
+    <ol className="space-y-1 text-sm">
+      {view.bids.slice(0, limit).map((b, i) => (
+        <li key={b.id} className={`flex justify-between gap-3 ${i === 0 ? 'text-ink font-bold' : 'text-ink-muted'}`}>
+          <span className="truncate">{b.teamName}</span>
+          <span className="tabular-nums">{formatMoney(b.amount, currency)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function OnTheBlock({
+  view,
+  currency,
+  callStage = 0,
+  compact = false,
+}: {
+  view: AuctionView;
+  currency: string;
+  callStage?: number;
+  compact?: boolean;
+}) {
   const player = view.onBlock;
   if (!player) return null;
   const leader = view.owners.find((o) => o.id === view.currentBidderId);
+  const call = leader ? CALL_LABEL[callStage] ?? '' : '';
   return (
     <div className="flex items-center gap-4">
       <PersonAvatar photoUrl={player.photo_url} name={player.name} size={compact ? 56 : 72} />
       <div className="min-w-0 flex-1">
-        <div className="text-xs font-bold uppercase tracking-[0.14em] text-accent">On the block</div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-accent">On the block</span>
+          <TierPill tier={player.tier} />
+        </div>
         <div className="font-heading font-bold text-2xl text-ink truncate">{player.name}</div>
         <div className="text-sm text-ink-muted">Base price {formatMoney(player.base_price, currency)}</div>
       </div>
@@ -22,6 +66,7 @@ export function OnTheBlock({ view, currency, compact = false }: { view: AuctionV
           {view.currentBid !== null ? formatMoney(view.currentBid, currency) : '–'}
         </div>
         {leader && <div className="text-sm font-bold text-ink truncate max-w-40">{leader.teamName}</div>}
+        {call && <div className="text-sm font-extrabold uppercase text-warn animate-pulse">{call}</div>}
       </div>
     </div>
   );
@@ -94,7 +139,10 @@ export function SquadsGrid({
               {o.squad.map((p) => (
                 <li key={p.id} className="flex items-center gap-2.5">
                   <PersonAvatar photoUrl={p.photo_url} name={p.name} size={28} />
-                  <span className="flex-1 min-w-0 text-sm text-ink truncate">{p.name}</span>
+                  <span className="flex-1 min-w-0 text-sm text-ink truncate">
+                    {p.name}
+                    {p.retained && <span className="ml-1.5 text-[11px] font-bold uppercase text-accent">Retained</span>}
+                  </span>
                   <span className="text-sm font-bold tabular-nums text-ink">{formatMoney(p.sold_price ?? 0, currency)}</span>
                   {renderAction?.(p)}
                 </li>

@@ -3,9 +3,14 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireOrganizer, requireOwner } from '@/lib/supabase/requireOrganizer';
+import { buildWinPercentageByPersonId } from '@/lib/stats/buildWinPercentageByPersonId';
+import { reservePrice } from '@/lib/auction/budget';
+import { TIERS, isTier, retentionError, suggestTiers, type Tier } from '@/lib/auction/tiers';
+import { generateTieFixtures } from '@/lib/auction/standings';
 
 const setupPath = (id: string) => `/auctions/${id}`;
 const roomPath = (id: string) => `/auctions/${id}/room`;
+const matchesPath = (id: string) => `/auctions/${id}/matches`;
 
 // Errors a person can fix (a bid over the limit, a missing owner) come back to the
 // same page as a banner instead of the generic error screen. redirect() throws, so
@@ -19,7 +24,8 @@ function fail(path: string, message: string): never {
 function done(id: string, path: string): never {
   revalidatePath(setupPath(id));
   revalidatePath(roomPath(id));
-  revalidatePath(`/a/${id}`);
+  revalidatePath(matchesPath(id));
+  revalidatePath(`/a/${id}`, 'layout');
   revalidatePath('/auctions');
   redirect(path);
 }
@@ -190,22 +196,27 @@ export async function addAuctionPlayers(id: string, formData: FormData) {
   done(id, setupPath(id));
 }
 
-/** Saves every edited base price on the setup page in one go (fields named price:<playerId>). */
+/**
+ * Saves every edited base price and band on the setup page in one go (fields named
+ * price:<playerId> and tier:<playerId>).
+ */
 export async function saveBasePrices(id: string, formData: FormData) {
   const { supabase } = await requireOrganizer();
-  const updates: { playerId: string; price: number }[] = [];
+  const updates: { playerId: string; price: number; tier: Tier | null }[] = [];
   for (const [key, value] of formData.entries()) {
     if (!key.startsWith('price:')) continue;
+    const playerId = key.slice('price:'.length);
     const price = wholeNumber(value);
     if (price === null || price <= 0) return fail(setupPath(id), 'Every base price must be a whole number above 0.');
-    updates.push({ playerId: key.slice('price:'.length), price });
+    const tierValue = formData.get(`tier:${playerId}`);
+    updates.push({ playerId, price, tier: isTier(tierValue) ? tierValue : null });
   }
 
   const results = await Promise.all(
-    updates.map(({ playerId, price }) =>
+    updates.map(({ playerId, price, tier }) =>
       supabase
         .from('auction_players')
-        .update({ base_price: price })
+        .update({ base_price: price, tier })
         .eq('id', playerId)
         .eq('league_id', id)
         // A sold player's base price no longer matters, and changing the price of
@@ -216,6 +227,101 @@ export async function saveBasePrices(id: string, formData: FormData) {
   );
   const failed = results.find((r) => r.error);
   if (failed?.error) return fail(setupPath(id), failed.error.message);
+  done(id, setupPath(id));
+}
+
+/**
+ * Price bands. mode=suggest re-bands every unsold pool player from their overall win
+ * percentage, then prices them; mode=prices only applies the band prices to the
+ * bands players already have.
+ */
+export async function applyPriceBands(id: string, formData: FormData) {
+  const { supabase, organizer } = await requireOrganizer();
+  const prices = {} as Record<Tier, number>;
+  for (const tier of TIERS) {
+    const price = wholeNumber(formData.get(`band:${tier}`));
+    if (price === null || price <= 0) return fail(setupPath(id), 'Every band price must be a whole number above 0.');
+    prices[tier] = price;
+  }
+  const suggest = formData.get('mode') === 'suggest';
+
+  const { data: pool, error } = await supabase
+    .from('auction_players')
+    .select('id, person_id, tier')
+    .eq('league_id', id)
+    .neq('status', 'sold');
+  if (error) return fail(setupPath(id), error.message);
+  const { data: league } = await supabase.from('auction_leagues').select('current_player_id').eq('id', id).maybeSingle();
+  const editable = (pool ?? []).filter((p) => p.id !== league?.current_player_id);
+  if (editable.length === 0) return fail(setupPath(id), 'Add players to the pool first.');
+
+  let tierById = new Map<string, Tier | null>(editable.map((p) => [p.id, isTier(p.tier) ? p.tier : null]));
+  if (suggest) {
+    const winPct = await buildWinPercentageByPersonId(supabase, organizer.id, editable.map((p) => p.person_id));
+    tierById = suggestTiers(editable.map((p) => ({ id: p.id, winPercentage: winPct.get(p.person_id) ?? null })));
+  }
+
+  const results = await Promise.all(
+    editable
+      .filter((p) => tierById.get(p.id))
+      .map((p) => {
+        const tier = tierById.get(p.id) as Tier;
+        return supabase.from('auction_players').update({ tier, base_price: prices[tier] }).eq('id', p.id).neq('status', 'sold');
+      })
+  );
+  const failed = results.find((r) => r.error);
+  if (failed?.error) return fail(setupPath(id), failed.error.message);
+  done(id, setupPath(id));
+}
+
+/** Before the auction: an owner keeps a player at a fixed price, outside the bidding. */
+export async function retainPlayer(id: string, formData: FormData) {
+  const { supabase } = await requireOrganizer();
+  const ownerId = String(formData.get('ownerId') ?? '');
+  const playerId = String(formData.get('playerId') ?? '');
+  const price = wholeNumber(formData.get('price'));
+  if (!ownerId || !playerId) return fail(setupPath(id), 'Pick an owner and a player to retain.');
+
+  const { data: league } = await supabase
+    .from('auction_leagues')
+    .select('status, kitty, min_squad, max_squad, bid_increment')
+    .eq('id', id)
+    .maybeSingle();
+  if (!league) return fail('/auctions', 'Auction not found.');
+  if (league.status !== 'setup') return fail(setupPath(id), 'Players can only be retained before the auction starts.');
+
+  const { data: pool } = await supabase.from('auction_players').select('id, status, owner_id, sold_price, base_price').eq('league_id', id);
+  const squad = (pool ?? []).filter((p) => p.status === 'sold' && p.owner_id === ownerId);
+  const reserve = reservePrice((pool ?? []).filter((p) => p.status !== 'sold' && p.id !== playerId).map((p) => p.base_price));
+  const problem = retentionError(
+    { kitty: league.kitty, minSquad: league.min_squad, maxSquad: league.max_squad, bidIncrement: league.bid_increment },
+    { spent: squad.reduce((sum, p) => sum + (p.sold_price ?? 0), 0), squadSize: squad.length },
+    price ?? 0,
+    reserve
+  );
+  if (problem) return fail(setupPath(id), problem);
+
+  const { data: updated, error } = await supabase
+    .from('auction_players')
+    .update({ status: 'sold', owner_id: ownerId, sold_price: price, sold_at: new Date().toISOString(), retained: true })
+    .eq('id', playerId)
+    .eq('league_id', id)
+    .eq('status', 'available')
+    .select('id');
+  if (error) return fail(setupPath(id), error.message);
+  if (!updated?.length) return fail(setupPath(id), 'That player is not available to retain.');
+  done(id, setupPath(id));
+}
+
+export async function releaseRetainedPlayer(id: string, playerId: string) {
+  const { supabase } = await requireOrganizer();
+  const { error } = await supabase
+    .from('auction_players')
+    .update({ status: 'available', owner_id: null, sold_price: null, sold_at: null, retained: false })
+    .eq('id', playerId)
+    .eq('league_id', id)
+    .eq('retained', true);
+  if (error) return fail(setupPath(id), error.message);
   done(id, setupPath(id));
 }
 
@@ -305,10 +411,7 @@ export async function passCurrentPlayer(id: string) {
 /** Clears the bids on the player on the block, back to their base price. */
 export async function resetBidding(id: string) {
   const { supabase } = await requireOrganizer();
-  const { error } = await supabase
-    .from('auction_leagues')
-    .update({ current_bid: null, current_bidder_id: null })
-    .eq('id', id);
+  const { error } = await supabase.rpc('reset_auction_bidding', { p_league_id: id });
   if (error) return fail(roomPath(id), error.message);
   done(id, roomPath(id));
 }
@@ -318,7 +421,7 @@ export async function withdrawCurrentPlayer(id: string) {
   const { supabase } = await requireOrganizer();
   const { error } = await supabase
     .from('auction_leagues')
-    .update({ current_player_id: null, current_bid: null, current_bidder_id: null })
+    .update({ current_player_id: null, current_bid: null, current_bidder_id: null, call_stage: 0 })
     .eq('id', id);
   if (error) return fail(roomPath(id), error.message);
   done(id, roomPath(id));
@@ -329,7 +432,7 @@ export async function undoSale(id: string, playerId: string) {
   const { supabase } = await requireOrganizer();
   const { error } = await supabase
     .from('auction_players')
-    .update({ status: 'available', owner_id: null, sold_price: null, sold_at: null })
+    .update({ status: 'available', owner_id: null, sold_price: null, sold_at: null, retained: false })
     .eq('id', playerId)
     .eq('league_id', id)
     .eq('status', 'sold');
@@ -365,4 +468,119 @@ export async function reopenAuction(id: string) {
   const { error } = await supabase.from('auction_leagues').update({ status: 'live' }).eq('id', id).eq('status', 'complete');
   if (error) return fail(roomPath(id), error.message);
   done(id, roomPath(id));
+}
+
+/** Takes back the most recent bid on the player on the block. */
+export async function undoLastBid(id: string) {
+  const { supabase } = await requireOrganizer();
+  const { error } = await supabase.rpc('undo_last_auction_bid', { p_league_id: id });
+  if (error) return fail(roomPath(id), error.message);
+  done(id, roomPath(id));
+}
+
+/** "Going once" (1), "going twice" (2), or back to no call (0). Shown on the big screen. */
+export async function setCallStage(id: string, stage: number) {
+  const { supabase } = await requireOrganizer();
+  if (![0, 1, 2].includes(stage)) return fail(roomPath(id), 'Unknown call.');
+  const { error } = await supabase
+    .from('auction_leagues')
+    .update({ call_stage: stage })
+    .eq('id', id)
+    .not('current_bid', 'is', null);
+  if (error) return fail(roomPath(id), error.message);
+  done(id, roomPath(id));
+}
+
+/** Lets owners bid from their private links (or stops them). */
+export async function setOwnerBidding(id: string, on: boolean) {
+  const { supabase } = await requireOrganizer();
+  const { error } = await supabase.from('auction_leagues').update({ owner_bidding: on }).eq('id', id);
+  if (error) return fail(roomPath(id), error.message);
+  done(id, roomPath(id));
+}
+
+// ---------------------------------------------------------------- matches
+
+export async function generateFixtures(id: string, formData: FormData) {
+  const { supabase } = await requireOrganizer();
+  const gamesPerTie = wholeNumber(formData.get('gamesPerTie'));
+  const legs = formData.get('legs') === '2' ? 2 : 1;
+  if (gamesPerTie === null || gamesPerTie < 1 || gamesPerTie > 9) {
+    return fail(matchesPath(id), 'Games per tie must be between 1 and 9.');
+  }
+
+  const [{ data: league }, { data: owners }, { count: existing }] = await Promise.all([
+    supabase.from('auction_leagues').select('status').eq('id', id).maybeSingle(),
+    supabase.from('auction_owners').select('id').eq('league_id', id).order('created_at', { ascending: true }),
+    supabase.from('auction_ties').select('id', { count: 'exact', head: true }).eq('league_id', id),
+  ]);
+  if (!league) return fail('/auctions', 'Auction not found.');
+  if (league.status !== 'complete') return fail(matchesPath(id), 'Finish the auction first, so the squads are final.');
+  if ((existing ?? 0) > 0) return fail(matchesPath(id), 'Fixtures already exist. Clear them first to make new ones.');
+  if ((owners ?? []).length < 2) return fail(matchesPath(id), 'You need at least 2 teams.');
+
+  const { error: leagueError } = await supabase.from('auction_leagues').update({ games_per_tie: gamesPerTie }).eq('id', id);
+  if (leagueError) return fail(matchesPath(id), leagueError.message);
+
+  const fixtures = generateTieFixtures((owners ?? []).map((o) => o.id), legs);
+  const { data: ties, error } = await supabase
+    .from('auction_ties')
+    .insert(fixtures.map((f) => ({ league_id: id, round: f.round, home_owner_id: f.homeOwnerId, away_owner_id: f.awayOwnerId })))
+    .select('id');
+  if (error || !ties) return fail(matchesPath(id), error?.message ?? 'Could not create fixtures.');
+
+  const { error: gamesError } = await supabase.from('auction_tie_games').insert(
+    ties.flatMap((t) =>
+      Array.from({ length: gamesPerTie }, (_, i) => ({ league_id: id, tie_id: t.id, game_no: i + 1 }))
+    )
+  );
+  if (gamesError) return fail(matchesPath(id), gamesError.message);
+  done(id, matchesPath(id));
+}
+
+/** Deletes all fixtures, but only while no game has a score (so no result is ever lost). */
+export async function clearFixtures(id: string) {
+  const { supabase } = await requireOrganizer();
+  const { count } = await supabase
+    .from('auction_tie_games')
+    .select('id', { count: 'exact', head: true })
+    .eq('league_id', id)
+    .eq('status', 'complete');
+  if ((count ?? 0) > 0) return fail(matchesPath(id), 'Scores have been entered, so the fixtures can’t be cleared.');
+  const { error } = await supabase.from('auction_ties').delete().eq('league_id', id);
+  if (error) return fail(matchesPath(id), error.message);
+  done(id, matchesPath(id));
+}
+
+/** Saves one game's score and (optional) line-ups. Leave both scores empty to clear it. */
+export async function saveTieGame(id: string, gameId: string, formData: FormData) {
+  const { supabase } = await requireOrganizer();
+  const rawHome = formData.get('homeScore');
+  const rawAway = formData.get('awayScore');
+  const home = wholeNumber(rawHome);
+  const away = wholeNumber(rawAway);
+  const bothEmpty = String(rawHome ?? '').trim() === '' && String(rawAway ?? '').trim() === '';
+  if (!bothEmpty) {
+    if (home === null || away === null || home < 0 || away < 0) {
+      return fail(matchesPath(id), 'Enter both scores as whole numbers.');
+    }
+    if (home === away) return fail(matchesPath(id), 'A game can’t end level. Check the score.');
+  }
+  const player = (name: string) => String(formData.get(name) ?? '') || null;
+
+  const { error } = await supabase
+    .from('auction_tie_games')
+    .update({
+      home_score: bothEmpty ? null : home,
+      away_score: bothEmpty ? null : away,
+      status: bothEmpty ? 'pending' : 'complete',
+      home_player_1_id: player('home1'),
+      home_player_2_id: player('home2'),
+      away_player_1_id: player('away1'),
+      away_player_2_id: player('away2'),
+    })
+    .eq('id', gameId)
+    .eq('league_id', id);
+  if (error) return fail(matchesPath(id), error.message);
+  done(id, `${matchesPath(id)}#game-${gameId}`);
 }

@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AuctionLeagueRow, AuctionOwnerRow, AuctionPlayerRow } from './view';
+import type { AuctionBidRow, AuctionLeagueRow, AuctionOwnerRow, AuctionPlayerRow } from './view';
 
 export const AUCTION_LEAGUE_COLUMNS =
-  'id, organizer_id, name, kitty, currency, min_squad, max_squad, bid_increment, status, current_player_id, current_bid, current_bidder_id';
+  'id, organizer_id, name, kitty, currency, min_squad, max_squad, bid_increment, status, current_player_id, current_bid, current_bidder_id, games_per_tie, owner_bidding, call_stage, last_sold_player_id, last_sold_at';
 
 /** Loads one auction league with its owners and player pool. null if it doesn't exist. */
 export async function loadAuction(
@@ -12,8 +12,9 @@ export async function loadAuction(
   league: AuctionLeagueRow & { organizer_id: string };
   owners: AuctionOwnerRow[];
   players: AuctionPlayerRow[];
+  bids: AuctionBidRow[];
 } | null> {
-  const [{ data: league }, { data: owners, error: ownersError }, { data: players, error: playersError }] =
+  const [{ data: league }, { data: owners, error: ownersError }, { data: players, error: playersError }, { data: bids }] =
     await Promise.all([
       supabase.from('auction_leagues').select(AUCTION_LEAGUE_COLUMNS).eq('id', leagueId).maybeSingle(),
       supabase
@@ -23,8 +24,16 @@ export async function loadAuction(
         .order('created_at', { ascending: true }),
       supabase
         .from('auction_players')
-        .select('id, person_id, base_price, status, owner_id, sold_price, sold_at, people(name, photo_url)')
+        .select('id, person_id, base_price, status, owner_id, sold_price, sold_at, tier, retained, people(name, photo_url)')
         .eq('league_id', leagueId),
+      // Only bids on players still in play matter (the one on the block); sold
+      // players' bids are history. Kept small by the league filter + order + limit.
+      supabase
+        .from('auction_bids')
+        .select('id, player_id, owner_id, amount, created_at')
+        .eq('league_id', leagueId)
+        .order('created_at', { ascending: false })
+        .limit(50),
     ]);
 
   if (!league) return null;
@@ -49,7 +58,10 @@ export async function loadAuction(
         owner_id: p.owner_id,
         sold_price: p.sold_price,
         sold_at: p.sold_at,
+        tier: p.tier,
+        retained: p.retained,
       } as AuctionPlayerRow;
     }),
+    bids: (bids ?? []) as AuctionBidRow[],
   };
 }

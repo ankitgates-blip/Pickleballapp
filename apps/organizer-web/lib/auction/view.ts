@@ -1,6 +1,7 @@
 // Turns the raw auction rows into what the auction room and the public page show:
 // each owner's purse, squad and bidding limit, the pool, and the player on the block.
 import { maxBid, nextBidAmount, purseRemaining, reservePrice, type AuctionRules } from './budget';
+import { tierRank, type Tier } from './tiers';
 
 export type AuctionStatus = 'setup' | 'live' | 'complete';
 export const AUCTION_STATUS_LABEL: Record<AuctionStatus, string> = {
@@ -23,7 +24,14 @@ export type AuctionLeagueRow = {
   current_player_id: string | null;
   current_bid: number | null;
   current_bidder_id: string | null;
+  games_per_tie: number;
+  owner_bidding: boolean;
+  call_stage: number;
+  last_sold_player_id: string | null;
+  last_sold_at: string | null;
 };
+
+export type AuctionBidRow = { id: string; player_id: string; owner_id: string; amount: number; created_at: string };
 
 export type AuctionOwnerRow = { id: string; name: string; team_name: string };
 
@@ -37,6 +45,8 @@ export type AuctionPlayerRow = {
   owner_id: string | null;
   sold_price: number | null;
   sold_at: string | null;
+  tier: Tier | null;
+  retained: boolean;
 };
 
 export type OwnerView = {
@@ -65,6 +75,10 @@ export type AuctionView = {
   sold: AuctionPlayerRow[];
   /** Sale order, most recent first. */
   recentSales: AuctionPlayerRow[];
+  /** The set the next random pick comes from (null = players with no band), and how many are left in it. */
+  currentSet: { tier: Tier | null; left: number } | null;
+  /** Bids on the player on the block, newest first. */
+  bids: (AuctionBidRow & { teamName: string })[];
 };
 
 export function rulesOf(league: AuctionLeagueRow): AuctionRules {
@@ -79,7 +93,8 @@ export function rulesOf(league: AuctionLeagueRow): AuctionRules {
 export function buildAuctionView(
   league: AuctionLeagueRow,
   owners: AuctionOwnerRow[],
-  players: AuctionPlayerRow[]
+  players: AuctionPlayerRow[],
+  bids: AuctionBidRow[] = []
 ): AuctionView {
   const rules = rulesOf(league);
   const onBlock = players.find((p) => p.id === league.current_player_id) ?? null;
@@ -120,11 +135,25 @@ export function buildAuctionView(
     nextBid: onBlock ? nextBidAmount(onBlock.base_price, league.current_bid, league.bid_increment) : null,
     available: players
       .filter((p) => p.status === 'available' && p.id !== league.current_player_id)
-      .sort((a, b) => b.base_price - a.base_price || byName(a, b)),
+      .sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || b.base_price - a.base_price || byName(a, b)),
     unsold: players.filter((p) => p.status === 'unsold').sort(byName),
     sold,
     recentSales: [...sold].sort((a, b) => (b.sold_at ?? '').localeCompare(a.sold_at ?? '')),
+    currentSet: currentSetOf(players.filter((p) => p.status === 'available' && p.id !== league.current_player_id)),
+    bids: onBlock
+      ? bids
+          .filter((b) => b.player_id === onBlock.id)
+          .sort((a, b) => b.created_at.localeCompare(a.created_at))
+          .map((b) => ({ ...b, teamName: owners.find((o) => o.id === b.owner_id)?.team_name ?? '' }))
+      : [],
   };
+}
+
+function currentSetOf(available: AuctionPlayerRow[]): AuctionView['currentSet'] {
+  if (available.length === 0) return null;
+  const best = Math.min(...available.map((p) => tierRank(p.tier)));
+  const inSet = available.filter((p) => tierRank(p.tier) === best);
+  return { tier: inSet[0].tier, left: inSet.length };
 }
 
 /** "1,250 pts" */

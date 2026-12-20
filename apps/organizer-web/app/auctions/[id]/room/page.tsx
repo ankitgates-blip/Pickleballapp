@@ -18,8 +18,11 @@ import {
 } from '@/app/components/ui';
 import { loadAuction } from '@/lib/auction/load';
 import { AUCTION_STATUS_LABEL, buildAuctionView, formatMoney } from '@/lib/auction/view';
-import { OnTheBlock, PursesTable, SquadsGrid } from '../../AuctionBoard';
+import { BidHistory, OnTheBlock, PursesTable, SquadsGrid } from '../../AuctionBoard';
+import { TIER_LABEL } from '@/lib/auction/tiers';
+import SquadsShareCard from '../../SquadsShareCard';
 import ShareAuctionLink from './ShareAuctionLink';
+import OwnerBidLinks from './OwnerBidLinks';
 import {
   bringBackUnsold,
   finishAuction,
@@ -30,6 +33,9 @@ import {
   reopenAuction,
   resetBidding,
   sellCurrentPlayer,
+  setCallStage,
+  setOwnerBidding,
+  undoLastBid,
   undoSale,
   withdrawCurrentPlayer,
 } from '../../actions';
@@ -46,9 +52,17 @@ export default async function AuctionRoomPage({
 
   const auction = await loadAuction(supabase, id);
   if (!auction || auction.league.organizer_id !== organizer.id) notFound();
-  const { league, owners, players } = auction;
+  const { league, owners, players, bids } = auction;
 
-  const view = buildAuctionView(league, owners, players);
+  const view = buildAuctionView(league, owners, players, bids);
+  const { data: tokenRows } = await supabase.rpc('auction_owner_links', { p_league_id: id });
+  const ownerLinks = owners.map((o) => ({
+    ownerId: o.id,
+    teamName: o.team_name,
+    ownerName: o.name,
+    token: ((tokenRows ?? []) as { owner_id: string; bid_token: string }[]).find((t) => t.owner_id === o.id)?.bid_token ?? '',
+  })).filter((l) => l.token);
+  const nextSetLabel = view.currentSet ? (view.currentSet.tier ? TIER_LABEL[view.currentSet.tier] : 'Unbanded') : null;
   const money = (n: number) => formatMoney(n, league.currency);
   const isLive = league.status === 'live';
   const leader = view.owners.find((o) => o.id === view.currentBidderId);
@@ -64,6 +78,12 @@ export default async function AuctionRoomPage({
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-6">
         <ShareAuctionLink leagueId={id} leagueName={league.name} />
+        <a href={`/a/${id}/screen`} target="_blank" rel="noopener" className={`${outlineButtonClass} !px-3 !py-2`}>
+          Big screen
+        </a>
+        {league.status === 'complete' && (
+          <Link href={`/auctions/${id}/matches`} className={`${accentButtonClass} !px-3 !py-2`}>Matches</Link>
+        )}
         <span className="text-xs text-ink-muted">
           {view.sold.length} sold · {view.available.length + (view.onBlock ? 1 : 0)} in pool · {view.unsold.length} unsold
         </span>
@@ -80,7 +100,13 @@ export default async function AuctionRoomPage({
       {/* The block: bidding on the current player */}
       {isLive && view.onBlock && (
         <section className={`${actionCardClass} mb-6`}>
-          <OnTheBlock view={view} currency={league.currency} />
+          <OnTheBlock view={view} currency={league.currency} callStage={league.call_stage} />
+          {view.bids.length > 0 && (
+            <div className="mt-4 rounded-xl bg-surface-2 border border-line px-3 py-2">
+              <div className="text-xs font-bold uppercase tracking-wide text-ink-muted mb-1">Bids</div>
+              <BidHistory view={view} currency={league.currency} limit={4} />
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2 mt-5">
             {view.owners.map((o) => {
@@ -133,6 +159,21 @@ export default async function AuctionRoomPage({
           <div className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-line">
             {leader ? (
               <>
+                <div className="flex w-full gap-2">
+                  {[1, 2].map((stage) => (
+                    <form key={stage} action={setCallStage.bind(null, id, stage)} className="flex-1">
+                      <SaveButton
+                        className={`${outlineButtonClass} w-full ${league.call_stage === stage ? '!border-warn !text-warn' : ''}`}
+                        pendingLabel="…"
+                      >
+                        {stage === 1 ? 'Going once' : 'Going twice'}
+                      </SaveButton>
+                    </form>
+                  ))}
+                  <form action={undoLastBid.bind(null, id)}>
+                    <SaveButton className={outlineButtonClass} pendingLabel="…">Undo bid</SaveButton>
+                  </form>
+                </div>
                 <form action={sellCurrentPlayer.bind(null, id)} className="flex-1">
                   <SaveButton className={`${accentButtonClass} w-full`} pendingLabel="Selling…">
                     SOLD to {leader.teamName} for {money(view.currentBid!)}
@@ -164,9 +205,15 @@ export default async function AuctionRoomPage({
           </div>
           {view.available.length > 0 ? (
             <>
+              {nextSetLabel && (
+                <p className="text-sm text-ink-muted mb-3">
+                  Current set: <span className="font-bold text-ink">{nextSetLabel}</span> · {view.currentSet!.left} left in this set,{' '}
+                  {view.available.length} in the pool
+                </p>
+              )}
               <form action={putPlayerUp.bind(null, id)} className="mb-3">
                 <SaveButton className={`${accentButtonClass} w-full`} pendingLabel="Picking…">
-                  Random player ({view.available.length} left)
+                  Next {nextSetLabel ?? ''} player at random
                 </SaveButton>
               </form>
               <form action={putPlayerUp.bind(null, id)} className="flex gap-2">
@@ -209,6 +256,24 @@ export default async function AuctionRoomPage({
         </section>
       )}
 
+      {league.status !== 'setup' && ownerLinks.length > 0 && (
+        <details className={`${cardClass} mb-6`} open={league.owner_bidding}>
+          <summary className="cursor-pointer font-heading font-bold text-ink uppercase tracking-wide">
+            Owners bid from their phones {league.owner_bidding ? '· on' : '· off'}
+          </summary>
+          <p className="text-sm text-ink-muted mt-3 mb-3">
+            Send each owner their private link. While this is on, they can bid from their own phone, and the same
+            budget rules apply. You still sell, pass and undo from here.
+          </p>
+          <form action={setOwnerBidding.bind(null, id, !league.owner_bidding)} className="mb-4">
+            <SaveButton className={league.owner_bidding ? outlineButtonClass : accentButtonClass} pendingLabel="…">
+              {league.owner_bidding ? 'Turn phone bidding off' : 'Turn phone bidding on'}
+            </SaveButton>
+          </form>
+          <OwnerBidLinks leagueId={id} leagueName={league.name} links={ownerLinks} />
+        </details>
+      )}
+
       <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide mb-3">Purses</h2>
       <div className="mb-8">
         <PursesTable view={view} currency={league.currency} showMaxBid={isLive} />
@@ -219,7 +284,22 @@ export default async function AuctionRoomPage({
         )}
       </div>
 
-      <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide mb-3">Squads</h2>
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h2 className="font-heading font-bold text-lg text-ink uppercase tracking-wide">Squads</h2>
+        {view.sold.length > 0 && (
+          <SquadsShareCard
+            leagueName={league.name}
+            currency={league.currency}
+            teams={view.owners.map((o) => ({
+              teamName: o.teamName,
+              ownerName: o.name,
+              spent: o.spent,
+              remaining: o.remaining,
+              players: o.squad.map((p) => ({ name: p.name, price: p.sold_price ?? 0, retained: p.retained })),
+            }))}
+          />
+        )}
+      </div>
       <div className="mb-8">
         <SquadsGrid
           view={view}
