@@ -41,12 +41,35 @@ export default async function ResultsPage({
   const { id } = await params;
   const { supabase, organizer, role } = await requireOrganizer();
 
-  const { data: tournament } = await supabase
-    .from('tournaments')
-    .select('name, date, format, timeslot, completed_at, venues(name)')
-    .eq('id', id)
-    .eq('organizer_id', organizer.id)
-    .single();
+  // These reads are independent, so they go out in one parallel batch
+  // instead of one round trip after another.
+  const [{ data: tournament }, { data: teams }, { data: players }, { data: matches }] = await Promise.all([
+    supabase
+      .from('tournaments')
+      .select('name, date, format, timeslot, completed_at, venues(name)')
+      .eq('id', id)
+      .eq('organizer_id', organizer.id)
+      .single(),
+    supabase
+      .from('teams')
+      .select('id, player_1_id, player_2_id')
+      .eq('tournament_id', id),
+    supabase
+      .from('players')
+      .select('id, name, person_id')
+      .eq('tournament_id', id)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('matches')
+      .select('id, round, stage, team_a_id, team_b_id, score_a, score_b, status, court')
+      .eq('tournament_id', id)
+      .order('round', { ascending: true })
+      // See bracket/page.tsx for why created_at is not a usable tiebreaker here (every
+      // match in a round shares one batch-insert timestamp) -- court is stable across
+      // scoring and doesn't reorder a match after its score is saved.
+      .order('court', { ascending: true })
+      .order('id', { ascending: true }),
+  ]);
 
   if (!tournament) {
     return (
@@ -58,28 +81,6 @@ export default async function ResultsPage({
 
   const venue = tournament.venues as { name: string } | { name: string }[] | null;
   const venueName = Array.isArray(venue) ? (venue[0]?.name ?? 'Pickleturf') : (venue?.name ?? 'Pickleturf');
-
-  const { data: teams } = await supabase
-    .from('teams')
-    .select('id, player_1_id, player_2_id')
-    .eq('tournament_id', id);
-
-  const { data: players } = await supabase
-    .from('players')
-    .select('id, name, person_id')
-    .eq('tournament_id', id)
-    .order('created_at', { ascending: true });
-
-  const { data: matches } = await supabase
-    .from('matches')
-    .select('id, round, stage, team_a_id, team_b_id, score_a, score_b, status, court')
-    .eq('tournament_id', id)
-    .order('round', { ascending: true })
-    // See bracket/page.tsx for why created_at is not a usable tiebreaker here (every
-    // match in a round shares one batch-insert timestamp) -- court is stable across
-    // scoring and doesn't reorder a match after its score is saved.
-    .order('court', { ascending: true })
-    .order('id', { ascending: true });
 
   const playerById = new Map((players ?? []).map((p) => [p.id, p.name]));
   const teamById = new Map(

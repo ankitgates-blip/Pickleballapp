@@ -12,31 +12,37 @@ type OrganizerSupabase = Awaited<ReturnType<typeof requireOrganizer>>['supabase'
 // is now complete and stamp completed_at if so. isTournamentComplete treats
 // 'skipped' matches the same as 'complete' ones for this check.
 async function checkAndMarkTournamentComplete(supabase: OrganizerSupabase, tournamentId: string) {
-  const { data: tournament, error: tournamentError } = await supabase
-    .from('tournaments')
-    .select(
-      'format, gauntlet_rounds, claim_the_throne_rounds, up_and_down_the_river_rounds, league_playoffs_rounds, custom_rounds'
-    )
-    .eq('id', tournamentId)
-    .single();
+  // Independent reads: fetch them together instead of one after another, since this
+  // runs after every single score entry.
+  const [
+    { data: tournament, error: tournamentError },
+    { count: teamCount, error: teamCountError },
+    { data: allMatches, error: matchesError },
+  ] = await Promise.all([
+    supabase
+      .from('tournaments')
+      .select(
+        'format, gauntlet_rounds, claim_the_throne_rounds, up_and_down_the_river_rounds, league_playoffs_rounds, custom_rounds'
+      )
+      .eq('id', tournamentId)
+      .single(),
+    supabase
+      .from('teams')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId),
+    supabase
+      .from('matches')
+      .select('stage, status, team_b_id, round')
+      .eq('tournament_id', tournamentId),
+  ]);
 
   if (tournamentError) {
     throw new Error(tournamentError.message);
   }
 
-  const { count: teamCount, error: teamCountError } = await supabase
-    .from('teams')
-    .select('id', { count: 'exact', head: true })
-    .eq('tournament_id', tournamentId);
-
   if (teamCountError) {
     throw new Error(teamCountError.message);
   }
-
-  const { data: allMatches, error: matchesError } = await supabase
-    .from('matches')
-    .select('stage, status, team_b_id, round')
-    .eq('tournament_id', tournamentId);
 
   if (matchesError) {
     throw new Error(matchesError.message);

@@ -23,11 +23,18 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getUser();
+  // Refreshes the session cookie when needed. getClaims() verifies the JWT locally
+  // (against the project's cached public signing key) instead of calling Supabase Auth
+  // over the network on every single request the way getUser() does; on projects still
+  // on the legacy shared-secret key it falls back to getUser() automatically.
+  await supabase.auth.getClaims();
 
   return response;
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // Static files (images, fonts) never need a session, so skip the auth round trip for them.
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|fonts/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|otf)$).*)',
+  ],
 };
