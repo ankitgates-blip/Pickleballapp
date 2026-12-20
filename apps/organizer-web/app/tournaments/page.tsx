@@ -4,6 +4,9 @@ import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
 import EmptyState from '@/app/components/EmptyState';
 import { cardClass, primaryButtonClass } from '@/app/components/ui';
+import PageHero, { HeroStat } from '@/app/components/PageHero';
+import CourtRally from '@/app/components/art/CourtRally';
+import { GavelArt } from '@/app/components/art/HeroArt';
 
 function CalendarIcon() {
   return (
@@ -28,6 +31,18 @@ const MONTH_ABBR = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP
 // ISO date -> "WED 03 SEP", UTC-parsed so the weekday/day-of-month can't shift
 // with the viewer's own timezone (same convention as this app's other
 // date-labeling code).
+// Greeting by the organizer's local (Dubai) hour, so it reads right whatever
+// timezone the server renders in.
+function greetingFor(now: Date): string {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Dubai' }).format(now)
+  );
+  if (hour < 5) return 'Late night rally';
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 function formatDateLabel(dateStr: string): string {
   const d = new Date(`${dateStr}T00:00:00Z`);
   return `${WEEKDAY_ABBR[d.getUTCDay()]} ${String(d.getUTCDate()).padStart(2, '0')} ${MONTH_ABBR[d.getUTCMonth()]}`;
@@ -137,18 +152,39 @@ export default async function TournamentsPage() {
     return Array.isArray(venue) ? (venue[0]?.name ?? 'Pickleturf') : venue.name;
   };
 
+  const todayCount = upcoming.filter((t) => {
+    const d = new Date(`${t.date}T00:00:00`);
+    return d.getTime() === today.getTime();
+  }).length;
+  const totalPlayers = new Set((players ?? []).map((p) => p.name.trim().toLowerCase())).size;
+
   const hasAnyList = upcoming.length > 0 || recentlyCompleted.length > 0;
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role} containerWidth="wide">
+      <PageHero
+        kicker={`${greetingFor(new Date())}${organizer.name ? `, ${organizer.name.split(' ')[0]}` : ''}`}
+        title="Your leagues"
+        subtitle="Create a league, share the link, and run the courts from your phone."
+        art={<CourtRally className="h-full w-full" />}
+        wideArt
+      >
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 nc-stagger">
+          <HeroStat label="Today" value={todayCount} highlight={todayCount > 0} />
+          <HeroStat label="Upcoming" value={upcoming.length} />
+          <HeroStat label="Players" value={totalPlayers} />
+        </div>
+      </PageHero>
       <Link
         href="/auctions"
-        className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-surface px-5 py-4 hover:border-accent transition-colors"
+        className="nc-rise nc-lift mb-6 flex items-center gap-3 rounded-2xl border border-accent/40 bg-surface pl-5 pr-3 py-3 hover:border-accent"
+        style={{ animationDelay: '0.12s' }}
       >
-        <span className="min-w-0">
-          <span className="block font-heading font-bold text-ink uppercase tracking-wide">Auction leagues</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading font-bold text-lg text-ink uppercase tracking-wide">Auction leagues</span>
           <span className="block text-sm text-ink-muted">IPL style: owners, a kitty each, and live bidding for players.</span>
         </span>
+        <GavelArt className="h-16 w-20 shrink-0" />
         <span aria-hidden className="text-accent font-bold text-xl">→</span>
       </Link>
       {(tournaments ?? []).length === 0 && (
@@ -187,8 +223,8 @@ export default async function TournamentsPage() {
         <div className="pb-8">
           {upcoming.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-xl font-bold text-ink mb-3 font-heading uppercase tracking-wide">Upcoming Leagues</h2>
-              <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+              <h2 className="text-xl font-bold text-ink mb-3 font-heading uppercase tracking-wide flex items-center gap-2"><span className="h-5 w-1.5 rounded-full bg-accent" aria-hidden />Upcoming Leagues</h2>
+              <ul className="nc-stagger grid gap-3 lg:grid-cols-2 lg:gap-4">
                 {upcoming.map((t) => {
                   const playerCount = playerCountByTournament.get(t.id) ?? 0;
                   const daysAway = Math.round(
@@ -225,8 +261,8 @@ export default async function TournamentsPage() {
 
           {recentlyCompleted.length > 0 && (
             <div>
-              <h2 className="text-xl font-bold text-ink mb-3 font-heading uppercase tracking-wide">Recently Completed</h2>
-              <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+              <h2 className="text-xl font-bold text-ink mb-3 font-heading uppercase tracking-wide flex items-center gap-2"><span className="h-5 w-1.5 rounded-full bg-gold-bright" aria-hidden />Recently Completed</h2>
+              <ul className="nc-stagger grid gap-3 lg:grid-cols-2 lg:gap-4">
                 {recentlyCompleted.map((t) => {
                   const playerCount = playerCountByTournament.get(t.id) ?? 0;
                   const matches = matchesByTournament.get(t.id) ?? [];

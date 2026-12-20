@@ -377,7 +377,8 @@ export default async function BracketPage({
         );
 
         return (
-          <li key={m.id} className="text-sm text-ink rounded-xl border border-line bg-surface-2 px-3.5 py-3">
+          <li key={m.id} className={`nc-rise relative overflow-hidden text-sm text-ink rounded-xl border bg-surface-2 px-3.5 py-3 ${isComplete ? 'border-line' : isSkipped ? 'border-line opacity-80' : 'border-accent/40'}`}>
+            {isComplete && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent/80" />}
             <details open={canEditScoreValue && !isComplete && !isSkipped}>
               <summary className="cursor-pointer list-none">
                 <div className="flex items-center justify-between gap-2 mb-2 text-[11px] font-bold tracking-[0.12em] uppercase">
@@ -385,19 +386,19 @@ export default async function BracketPage({
                     {m.court !== null ? (isLadderFormat ? `Court ${m.court}` : courtLabel(m.court)) : 'Match'}
                   </span>
                   <span className={isComplete ? 'text-ink-muted' : isSkipped ? 'text-ink-muted' : 'text-accent'}>
-                    {isComplete ? 'Final' : isSkipped ? 'Skipped' : '● To play'}
+                    {isComplete ? 'Final' : isSkipped ? 'Skipped' : <span className="inline-flex items-center gap-1.5"><span className="nc-live-dot" aria-hidden />To play</span>}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className={isComplete && !teamAWon ? 'text-ink-muted' : ''}>{teamALabel}</span>
-                  <span className={`score-num text-3xl ${teamAWon ? 'text-accent' : isComplete ? 'text-ink-muted' : 'text-ink-muted/30'}`}>
+                  <span className={`score-num text-3xl ${teamAWon ? 'text-accent nc-score-win' : isComplete ? 'text-ink-muted' : 'text-ink-muted/30'}`}>
                     {isComplete ? m.score_a : '–'}
                   </span>
                 </div>
                 <div className="h-px bg-line my-1.5" />
                 <div className="flex items-center justify-between gap-3">
                   <span className={isComplete && !teamBWon ? 'text-ink-muted' : ''}>{teamBLabel}</span>
-                  <span className={`score-num text-3xl ${teamBWon ? 'text-accent' : isComplete ? 'text-ink-muted' : 'text-ink-muted/30'}`}>
+                  <span className={`score-num text-3xl ${teamBWon ? 'text-accent nc-score-win' : isComplete ? 'text-ink-muted' : 'text-ink-muted/30'}`}>
                     {isComplete ? m.score_b : '–'}
                   </span>
                 </div>

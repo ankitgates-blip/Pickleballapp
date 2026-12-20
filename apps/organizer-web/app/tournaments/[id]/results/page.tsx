@@ -22,6 +22,7 @@ import TournamentNav from '@/app/components/TournamentNav';
 import { cardClass } from '@/app/components/ui';
 import ShareResultsButton from './ShareResultsButton';
 import ChampionCard from './ChampionCard';
+import Confetti from '@/app/components/art/Confetti';
 import EditableTournamentName from './EditableTournamentName';
 import { renameTournament } from './actions';
 
@@ -278,7 +279,8 @@ export default async function ResultsPage({
       </div>
 
       {championName && (
-        <div className="mb-6">
+        <div className="relative mb-6 nc-rise">
+          <Confetti />
           <ChampionCard
             tournamentName={tournament.name}
             date={tournament.date}

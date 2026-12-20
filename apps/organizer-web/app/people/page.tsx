@@ -2,9 +2,11 @@
 import Link from 'next/link';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
+import PageHero from '@/app/components/PageHero';
+import { PlayersArt } from '@/app/components/art/HeroArt';
 import EmptyState from '@/app/components/EmptyState';
 import PersonAvatar from '@/app/components/PersonAvatar';
-import { cardClass, playerCardClass, primaryButtonClass, headingClass } from '@/app/components/ui';
+import { cardClass, playerCardClass, primaryButtonClass } from '@/app/components/ui';
 
 function PeopleIcon() {
   return (
@@ -27,7 +29,12 @@ export default async function PeopleListPage() {
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role} containerWidth="wide">
-      <h1 className={`text-2xl ${headingClass} mb-6`}>Player Profiles</h1>
+      <PageHero
+        kicker={`${(people ?? []).length} on the roster`}
+        title="Player profiles"
+        subtitle="Tap a player for their stats card, best partner and toughest rival."
+        art={<PlayersArt className="h-full w-full" />}
+      />
 
       {(people ?? []).length === 0 && (
         <div className={cardClass}>
@@ -45,7 +52,7 @@ export default async function PeopleListPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="nc-stagger grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {(people ?? []).map((person) => (
           <Link key={person.id} href={`/people/${person.id}`} className={playerCardClass}>
             <PersonAvatar photoUrl={person.photo_url} name={person.name} size={56} />
