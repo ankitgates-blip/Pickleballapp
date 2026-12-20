@@ -51,7 +51,7 @@ function BadgeMedallion({ achievement }: { achievement: Achievement }) {
       >
         <span style={{ opacity: earned ? 1 : 0.35, filter: earned ? 'none' : 'grayscale(1)' }}>{emoji}</span>
       </div>
-      <span className={`text-[10.5px] font-bold mt-1 leading-tight ${earned ? 'text-navy-deep' : 'text-slate-400'}`}>
+      <span className={`text-[10.5px] font-bold mt-1 leading-tight ${earned ? 'text-ink' : 'text-ink-muted'}`}>
         {label}
       </span>
       {earned && style && tier !== 'special' && (
@@ -60,7 +60,7 @@ function BadgeMedallion({ achievement }: { achievement: Achievement }) {
         </span>
       )}
       {earned && tier && tier !== 'special' && <Notches tier={tier} />}
-      <span className={`text-[10px] mt-0.5 leading-tight ${earned ? 'text-muted' : 'text-slate-400'}`}>
+      <span className={`text-[10px] mt-0.5 leading-tight ${earned ? 'text-muted' : 'text-ink-muted'}`}>
         {description}
       </span>
     </div>

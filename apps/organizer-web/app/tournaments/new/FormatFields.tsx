@@ -10,7 +10,7 @@ export default function FormatFields() {
   return (
     <>
       <div>
-        <label className="block text-sm font-semibold text-slate-700 mb-1">Format</label>
+        <label className="block text-sm font-semibold text-ink mb-1">Format</label>
         <select
           name="format"
           required
@@ -27,7 +27,7 @@ export default function FormatFields() {
       </div>
       {format === 'popcorn' && (
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-1">
+          <label className="block text-sm font-semibold text-ink mb-1">
             Number of rounds (Popcorn only)
           </label>
           <input name="popcornRounds" type="number" defaultValue={5} min={1} className={inputClass} />
@@ -35,7 +35,7 @@ export default function FormatFields() {
       )}
       {format === 'gauntlet' && (
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-1">
+          <label className="block text-sm font-semibold text-ink mb-1">
             Number of rounds (Gauntlet only)
           </label>
           <input name="gauntletRounds" type="number" defaultValue={5} min={1} className={inputClass} />
@@ -43,7 +43,7 @@ export default function FormatFields() {
       )}
       {format === 'claim_the_throne' && (
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-1">
+          <label className="block text-sm font-semibold text-ink mb-1">
             Number of rounds (Claim the Throne only)
           </label>
           <input name="claimTheThroneRounds" type="number" defaultValue={5} min={1} className={inputClass} />
@@ -51,7 +51,7 @@ export default function FormatFields() {
       )}
       {format === 'up_and_down_the_river' && (
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-1">
+          <label className="block text-sm font-semibold text-ink mb-1">
             Number of rounds (Up and Down the River only)
           </label>
           <input name="upAndDownRiverRounds" type="number" defaultValue={5} min={1} className={inputClass} />
@@ -59,7 +59,7 @@ export default function FormatFields() {
       )}
       {format === 'custom' && (
         <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-1">
+          <label className="block text-sm font-semibold text-ink mb-1">
             Number of rounds (Custom League only)
           </label>
           <input name="customRounds" type="number" defaultValue={5} min={1} className={inputClass} />

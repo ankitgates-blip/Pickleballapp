@@ -75,7 +75,7 @@ export default function EditableTournamentName({
           className="text-2xl font-bold text-page-ink border-b-2 border-gold-bright focus:outline-none bg-transparent w-full"
         />
       </form>
-      {error && <p className="text-xs font-semibold text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-xs font-semibold text-rose-300 mt-1">{error}</p>}
     </h1>
   );
 }

@@ -7,9 +7,9 @@
 // tone's own class string, not the shared wrapper, because 'info' reads as a
 // plain note (not semibold) while warning/error keep their original bold look.
 export function alertToneClass(tone: 'warning' | 'error' | 'info'): string {
-  if (tone === 'warning') return 'bg-amber-50 border-amber-200 text-amber-800 font-semibold';
-  if (tone === 'error') return 'bg-red-50 border-red-200 text-red-700 font-semibold';
-  return 'bg-navy-tint border-navy-mid/25 text-navy-deep';
+  if (tone === 'warning') return 'bg-amber-400/10 border-amber-400/30 text-amber-300 font-semibold';
+  if (tone === 'error') return 'bg-rose-500/10 border-rose-500/30 text-rose-300 font-semibold';
+  return 'bg-navy-tint border-accent/25 text-ink';
 }
 
 export default function AlertBanner({

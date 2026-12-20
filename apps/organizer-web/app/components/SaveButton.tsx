@@ -30,7 +30,7 @@ export default function SaveButton({
       <button type="submit" disabled={pending} className={className}>
         {pending ? pendingLabel : children}
       </button>
-      {showSaved && <span className="text-xs font-semibold text-green-600">✓ Saved</span>}
+      {showSaved && <span className="text-xs font-semibold text-accent">✓ Saved</span>}
     </span>
   );
 }

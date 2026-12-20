@@ -32,9 +32,9 @@ export type StandingsTableProps = {
 };
 
 const WIN_PILL_CLASS =
-  'stat-num inline-flex items-center justify-center min-w-7 h-7 px-1.5 rounded-full bg-navy-tint text-navy-deep font-extrabold';
+  'stat-num inline-flex items-center justify-center min-w-7 h-7 px-1.5 rounded-full bg-navy-tint text-ink font-extrabold';
 const LOSS_PILL_CLASS =
-  'stat-num inline-flex items-center justify-center min-w-7 h-7 px-1.5 rounded-full bg-slate-100 text-slate-500 font-extrabold';
+  'stat-num inline-flex items-center justify-center min-w-7 h-7 px-1.5 rounded-full bg-surface-2 text-ink-muted font-extrabold';
 
 export default function StandingsTable({
   nameColumnHeader,
@@ -47,7 +47,7 @@ export default function StandingsTable({
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-left text-slate-500 border-b border-slate-200">
+        <tr className="text-left text-ink-muted border-b border-line">
           <th className="pb-2 font-semibold">{nameColumnHeader}</th>
           {columnsBeforeWL.map((col) => (
             <th
@@ -75,11 +75,11 @@ export default function StandingsTable({
             key={row.key}
             className={
               highlightFirstRow && i === 0
-                ? 'border-b border-slate-100 last:border-0 bg-gradient-to-r from-amber-50 via-amber-50/50 to-transparent'
-                : 'border-b border-slate-100 last:border-0'
+                ? 'border-b border-line last:border-0 bg-gradient-to-r from-amber-400/10 via-amber-400/5 to-transparent'
+                : 'border-b border-line last:border-0'
             }
           >
-            <td className={`py-2 ${row.nameClassName ?? 'font-semibold text-slate-900'}`}>
+            <td className={`py-2 ${row.nameClassName ?? 'font-semibold text-ink'}`}>
               {row.medal && (
                 <span className="mr-1.5" role="img" aria-label={row.medalLabel}>
                   {row.medal}
@@ -96,7 +96,7 @@ export default function StandingsTable({
               {winLossStyle === 'pill' ? (
                 <span className={WIN_PILL_CLASS}>{row.wins}</span>
               ) : (
-                <span className="stat-num text-navy-mid font-extrabold">{row.wins}</span>
+                <span className="stat-num text-accent font-extrabold">{row.wins}</span>
               )}
             </td>
             <td className="py-2 text-center">

@@ -339,12 +339,12 @@ export default async function BracketPage({
       {list.map((m) => {
         if (!m.team_b_id) {
           return isLeaguePlayoffs ? (
-            <li key={m.id} className="text-sm text-slate-500 flex items-center gap-2">
+            <li key={m.id} className="text-sm text-ink-muted flex items-center gap-2">
               <span className="text-muted">Sitting out:</span>
-              <span className="font-semibold text-slate-700">{teamById.get(m.team_a_id!) ?? 'Unknown'}</span>
+              <span className="font-semibold text-ink">{teamById.get(m.team_a_id!) ?? 'Unknown'}</span>
             </li>
           ) : (
-            <li key={m.id} className="text-sm text-slate-800 flex items-center gap-2">
+            <li key={m.id} className="text-sm text-ink flex items-center gap-2">
               <span className="font-semibold">{teamById.get(m.team_a_id!) ?? 'Bye'}</span>
               <span className="text-muted">vs</span>
               <span className="font-semibold">BYE</span>
@@ -362,47 +362,43 @@ export default async function BracketPage({
         const updateMatchTeamsForMatch = updateMatchTeams.bind(null, id, m.id);
 
         const teamALabel = (
-          <span className={isFinal && teamAWon ? 'font-extrabold text-slate-900' : 'font-semibold'}>
+          <span className={isFinal && teamAWon ? 'font-extrabold text-ink' : 'font-semibold'}>
             {isFinal && teamAWon && <span className="mr-1">🏆</span>}
             {teamById.get(m.team_a_id!)}
-            {!isFinal && isComplete && (teamAWon || teamBWon) && (
-              <span className={teamAWon ? 'text-navy-mid font-bold' : 'text-muted'}>
-                {' '}
-                ({teamAWon ? 'W' : 'L'})
-              </span>
-            )}
           </span>
         );
         const teamBLabel = (
-          <span className={isFinal && teamBWon ? 'font-extrabold text-slate-900' : 'font-semibold'}>
+          <span className={isFinal && teamBWon ? 'font-extrabold text-ink' : 'font-semibold'}>
             {isFinal && teamBWon && <span className="mr-1">🏆</span>}
             {teamById.get(m.team_b_id)}
-            {!isFinal && isComplete && (teamAWon || teamBWon) && (
-              <span className={teamBWon ? 'text-navy-mid font-bold' : 'text-muted'}>
-                {' '}
-                ({teamBWon ? 'W' : 'L'})
-              </span>
-            )}
           </span>
         );
 
         return (
-          <li key={m.id} className="text-sm text-slate-800">
+          <li key={m.id} className="text-sm text-ink rounded-xl border border-line bg-surface-2 px-3.5 py-3">
             <details open={canEditScoreValue && !isComplete && !isSkipped}>
-              <summary className="cursor-pointer list-none flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2">
-                  {m.court !== null && (
-                    <span className="text-xs font-bold text-muted">
-                      {isLadderFormat ? `C${m.court}` : courtLabel(m.court)}
-                    </span>
-                  )}
-                  {teamALabel}
-                  <span className="text-muted">vs</span>
-                  {teamBLabel}
-                </span>
-                <span className="stat-num text-xs font-semibold text-slate-500 whitespace-nowrap">
-                  {isComplete ? `${m.score_a}-${m.score_b}` : isSkipped ? 'Skipped' : 'Not yet played'}
-                </span>
+              <summary className="cursor-pointer list-none">
+                <div className="flex items-center justify-between gap-2 mb-2 text-[11px] font-bold tracking-[0.12em] uppercase">
+                  <span className="text-ink-muted">
+                    {m.court !== null ? (isLadderFormat ? `Court ${m.court}` : courtLabel(m.court)) : 'Match'}
+                  </span>
+                  <span className={isComplete ? 'text-ink-muted' : isSkipped ? 'text-ink-muted' : 'text-accent'}>
+                    {isComplete ? 'Final' : isSkipped ? 'Skipped' : '● To play'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className={isComplete && !teamAWon ? 'text-ink-muted' : ''}>{teamALabel}</span>
+                  <span className={`score-num text-3xl ${teamAWon ? 'text-accent' : isComplete ? 'text-ink-muted' : 'text-ink-muted/30'}`}>
+                    {isComplete ? m.score_a : '–'}
+                  </span>
+                </div>
+                <div className="h-px bg-line my-1.5" />
+                <div className="flex items-center justify-between gap-3">
+                  <span className={isComplete && !teamBWon ? 'text-ink-muted' : ''}>{teamBLabel}</span>
+                  <span className={`score-num text-3xl ${teamBWon ? 'text-accent' : isComplete ? 'text-ink-muted' : 'text-ink-muted/30'}`}>
+                    {isComplete ? m.score_b : '–'}
+                  </span>
+                </div>
               </summary>
               {canEditScoreValue ? (
                 <>
@@ -437,7 +433,7 @@ export default async function BracketPage({
                   ) : (
                     <form action={skipMatchForMatch} className="mt-2 pl-1">
                       <SaveButton
-                        className="text-xs font-semibold text-slate-500 hover:text-slate-700 underline"
+                        className="text-xs font-semibold text-ink-muted hover:text-ink underline"
                         pendingLabel="Skipping…"
                       >
                         Skip this match (not played)
@@ -447,7 +443,7 @@ export default async function BracketPage({
                   {isCustom && !isComplete && role === 'owner' && (
                     <form action={removeCustomMatchForMatch} className="mt-2 pl-1">
                       <SaveButton
-                        className="text-xs font-semibold text-red-600 hover:text-red-800 underline"
+                        className="text-xs font-semibold text-rose-300 hover:text-rose-300 underline"
                         pendingLabel="Removing…"
                       >
                         Remove match
@@ -456,9 +452,9 @@ export default async function BracketPage({
                   )}
                 </>
               ) : isSkipped ? (
-                <p className="text-sm font-semibold text-slate-500 mt-2 pl-1">Skipped — not played.</p>
+                <p className="text-sm font-semibold text-ink-muted mt-2 pl-1">Skipped — not played.</p>
               ) : (
-                <p className="stat-num text-sm font-semibold text-slate-700 mt-2 pl-1">
+                <p className="stat-num text-sm font-semibold text-ink mt-2 pl-1">
                   Final: {m.score_a}-{m.score_b}
                 </p>
               )}
@@ -507,7 +503,7 @@ export default async function BracketPage({
       <TournamentNav tournamentId={id} current="bracket" />
       <div className="flex items-center justify-between mb-6">
         <h1 className={`text-2xl ${headingClass}`}>Bracket</h1>
-        <span className="text-sm font-semibold text-navy-mid bg-navy-tint rounded-full px-3 py-1">
+        <span className="text-sm font-semibold text-accent bg-navy-tint rounded-full px-3 py-1">
           {formatLabel(format)}
         </span>
       </div>
@@ -570,7 +566,7 @@ export default async function BracketPage({
 
       {isSupported && !hasLeagueMatches && isPopcorn && playerCount >= 4 && (
         <RoundActionCard formAction={generatePopcornBracketWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {playerCount} players ready. Generate the Popcorn schedule ({tournament?.popcorn_rounds ?? 5} rounds).
           </p>
           <SaveButton className={accentButtonClass} pendingLabel="Generating…">
@@ -588,7 +584,7 @@ export default async function BracketPage({
 
       {isSupported && !hasLeagueMatches && isGauntlet && playerCount >= 4 && (
         <RoundActionCard formAction={advanceGauntletRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {playerCount} players ready. Generate Round 1 of {gauntletRounds}.
           </p>
           <SaveButton className={accentButtonClass} pendingLabel="Generating…">
@@ -599,7 +595,7 @@ export default async function BracketPage({
 
       {showGenerateNextGauntletRound && (
         <RoundActionCard formAction={advanceGauntletRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Round {currentGauntletRound} complete. Generate Round {currentGauntletRound + 1} of{' '}
             {gauntletRounds}.
           </p>
@@ -611,7 +607,7 @@ export default async function BracketPage({
 
       {showSkipGauntletRound && (
         <RoundActionCard formAction={advanceGauntletRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Round {currentGauntletRound} isn't finished yet. Skip it and generate Round{' '}
             {currentGauntletRound + 1} anyway — any unplayed matches in Round{' '}
             {currentGauntletRound} stay unscored and won't count toward anyone's record.
@@ -631,7 +627,7 @@ export default async function BracketPage({
 
       {isSupported && !hasLeagueMatches && isClaimTheThrone && claimTheThronePlayerCountValid && (
         <RoundActionCard formAction={advanceClaimTheThroneRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {playerCount} players ready. Generate Round 1 of {claimTheThroneRounds}.
           </p>
           <SaveButton className={accentButtonClass} pendingLabel="Generating…">
@@ -642,7 +638,7 @@ export default async function BracketPage({
 
       {showGenerateNextClaimTheThroneRound && (
         <RoundActionCard formAction={advanceClaimTheThroneRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Round {currentClaimTheThroneRound} complete. Generate Round{' '}
             {currentClaimTheThroneRound + 1} of {claimTheThroneRounds}.
           </p>
@@ -654,7 +650,7 @@ export default async function BracketPage({
 
       {showSkipClaimTheThroneRound && (
         <RoundActionCard formAction={advanceClaimTheThroneRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Round {currentClaimTheThroneRound} isn't finished yet. Skip it and generate Round{' '}
             {currentClaimTheThroneRound + 1} anyway — any unplayed matches in Round{' '}
             {currentClaimTheThroneRound} stay unscored and won't count toward anyone's record.
@@ -674,7 +670,7 @@ export default async function BracketPage({
 
       {isSupported && !hasLeagueMatches && isUpAndDownRiver && upAndDownRiverPlayerCountValid && (
         <RoundActionCard formAction={advanceUpAndDownRiverRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {playerCount} players ready. Generate Round 1 of {upAndDownRiverRounds}.
           </p>
           <SaveButton className={accentButtonClass} pendingLabel="Generating…">
@@ -685,7 +681,7 @@ export default async function BracketPage({
 
       {showGenerateNextUpAndDownRiverRound && (
         <RoundActionCard formAction={advanceUpAndDownRiverRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Round {currentUpAndDownRiverRound} complete. Generate Round{' '}
             {currentUpAndDownRiverRound + 1} of {upAndDownRiverRounds}.
           </p>
@@ -697,7 +693,7 @@ export default async function BracketPage({
 
       {showSkipUpAndDownRiverRound && (
         <RoundActionCard formAction={advanceUpAndDownRiverRoundWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Round {currentUpAndDownRiverRound} isn't finished yet. Skip it and generate Round{' '}
             {currentUpAndDownRiverRound + 1} anyway — any unplayed matches in Round{' '}
             {currentUpAndDownRiverRound} stay unscored and won't count toward anyone's record.
@@ -733,7 +729,7 @@ export default async function BracketPage({
         !isCustom &&
         teamCount >= 2 && (
         <RoundActionCard formAction={generateBracketWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {teamCount} teams ready. Generate a round-robin league schedule.
           </p>
           <SaveButton className={accentButtonClass} pendingLabel="Generating…">
@@ -751,11 +747,11 @@ export default async function BracketPage({
 
       {isSupported && !hasLeagueMatches && isLeaguePlayoffs && teamCount >= 2 && (
         <RoundActionCard formAction={generateLeaguePlayoffsBracketWithId}>
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {teamCount} teams ready. Generate the full League schedule.
           </p>
           <div className="mb-4 max-w-[140px] mx-auto text-left">
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label className="block text-sm font-semibold text-ink mb-1">
               Number of rounds
             </label>
             <input
@@ -780,7 +776,7 @@ export default async function BracketPage({
 
       {showRegenerateLeaguePlayoffsRounds && role === 'owner' && (
         <RoundActionCard as="div">
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             Team roster changed? Regenerate the full {leaguePlayoffsRounds}-round schedule from
             the current teams.
           </p>
@@ -793,7 +789,7 @@ export default async function BracketPage({
 
       {isCustom && canEditScoreValue && (
         <div className={`${actionCardClass} mb-6`}>
-          <h2 className="text-sm font-bold text-navy-mid uppercase tracking-wide mb-1">
+          <h2 className="text-sm font-bold text-accent uppercase tracking-wide mb-1">
             Add Match
           </h2>
           <p className="text-xs text-muted mb-3">
@@ -801,13 +797,13 @@ export default async function BracketPage({
             round added so far: {currentCustomMaxRound || 'none yet'}.
           </p>
           {isDynamicMode && (
-            <p className="text-xs text-navy-mid bg-navy-tint rounded-lg px-3 py-2 mb-3">
+            <p className="text-xs text-accent bg-navy-tint rounded-lg px-3 py-2 mb-3">
               A player is unpaired — matches are paired by individual player instead of saved
               teams until everyone has a fixed partner again.
             </p>
           )}
           {(isDynamicMode ? playerCount < 4 : customFixedTeamCount < 2) ? (
-            <p className="text-sm text-red-700">
+            <p className="text-sm text-rose-300">
               {isDynamicMode
                 ? 'Need at least 4 players before you can add a match.'
                 : 'Need at least 2 teams before you can add a match — go back and pair more teams first.'}
@@ -829,7 +825,7 @@ export default async function BracketPage({
               )}
               <form action={addCustomMatchWithId} className="flex flex-wrap items-end gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 mb-1">Round</label>
+                  <label className="block text-xs font-semibold text-ink-muted mb-1">Round</label>
                   <input
                     name="round"
                     type="number"
@@ -844,7 +840,7 @@ export default async function BracketPage({
                   <>
                     <div className="flex items-end gap-2">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                        <label className="block text-xs font-semibold text-ink-muted mb-1">
                           Team A — Player 1
                         </label>
                         <select name="teamAPlayer1Id" defaultValue="" required className={inputClass}>
@@ -859,7 +855,7 @@ export default async function BracketPage({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                        <label className="block text-xs font-semibold text-ink-muted mb-1">
                           Team A — Player 2
                         </label>
                         <select name="teamAPlayer2Id" defaultValue="" required className={inputClass}>
@@ -877,7 +873,7 @@ export default async function BracketPage({
                     <span className="text-muted font-bold pb-2">vs</span>
                     <div className="flex items-end gap-2">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                        <label className="block text-xs font-semibold text-ink-muted mb-1">
                           Team B — Player 1
                         </label>
                         <select name="teamBPlayer1Id" defaultValue="" required className={inputClass}>
@@ -892,7 +888,7 @@ export default async function BracketPage({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-500 mb-1">
+                        <label className="block text-xs font-semibold text-ink-muted mb-1">
                           Team B — Player 2
                         </label>
                         <select name="teamBPlayer2Id" defaultValue="" required className={inputClass}>
@@ -911,7 +907,7 @@ export default async function BracketPage({
                 ) : (
                   <>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 mb-1">Team A</label>
+                      <label className="block text-xs font-semibold text-ink-muted mb-1">Team A</label>
                       <select name="teamAId" defaultValue="" required className={inputClass}>
                         <option value="" disabled>
                           Select team
@@ -925,7 +921,7 @@ export default async function BracketPage({
                     </div>
                     <span className="text-muted font-bold pb-2">vs</span>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 mb-1">Team B</label>
+                      <label className="block text-xs font-semibold text-ink-muted mb-1">Team B</label>
                       <select name="teamBId" defaultValue="" required className={inputClass}>
                         <option value="" disabled>
                           Select team
@@ -952,11 +948,11 @@ export default async function BracketPage({
         <div className="space-y-4 mb-6">
           {Array.from(leagueRoundsMap.entries()).map(([round, roundMatches]) => (
             <div key={round} className={cardClass}>
-              <h2 className="text-sm font-bold text-navy-mid uppercase tracking-wide mb-2">
+              <h2 className="text-sm font-bold text-accent uppercase tracking-wide mb-2">
                 League — Round {round}
               </h2>
               {showSitOuts && sitOutNamesByRound.has(round) && (
-                <p className="text-xs text-slate-500 mb-2">
+                <p className="text-xs text-ink-muted mb-2">
                   Sitting out: {sitOutNamesByRound.get(round)!.join(', ')}
                 </p>
               )}
@@ -982,7 +978,7 @@ export default async function BracketPage({
 
       {showSkipToFinal && (
         <RoundActionCard as="div">
-          <p className="text-slate-600 mb-4">
+          <p className="text-ink-muted mb-4">
             {allLeagueComplete
               ? "League complete. Generate the semifinals from the top 4 teams, or skip straight to the final if you're short on time."
               : "Short on time? You don't have to finish every round — generate the semifinals from the top 4 teams by current standings, or skip straight to the final with the top 2."}
@@ -1004,7 +1000,7 @@ export default async function BracketPage({
 
       {semifinalMatches.length > 0 && (
         <div className={`${cardClass} mb-6`}>
-          <h2 className="text-sm font-bold text-navy-mid uppercase tracking-wide mb-2">
+          <h2 className="text-sm font-bold text-accent uppercase tracking-wide mb-2">
             Semifinals
           </h2>
           {renderMatchList(semifinalMatches)}
@@ -1013,7 +1009,7 @@ export default async function BracketPage({
 
       {showGenerateFinal && (
         <RoundActionCard formAction={generateFinalMatchWithId}>
-          <p className="text-slate-600 mb-4">Semifinals complete. Generate the final.</p>
+          <p className="text-ink-muted mb-4">Semifinals complete. Generate the final.</p>
           <SaveButton className={accentButtonClass} pendingLabel="Generating…">
             Generate Final
           </SaveButton>
@@ -1022,14 +1018,14 @@ export default async function BracketPage({
 
       {finalMatches.length > 0 && (
         <div className={`${cardClass} mb-6`}>
-          <h2 className="text-sm font-bold text-navy-mid uppercase tracking-wide mb-2">Final</h2>
+          <h2 className="text-sm font-bold text-accent uppercase tracking-wide mb-2">Final</h2>
           {renderMatchList(finalMatches, true)}
         </div>
       )}
 
       {supportsPlayoffs && leagueStandings.length > 0 && (
         <div className={`${cardClass} mb-6 overflow-x-auto`}>
-          <h2 className="text-sm font-bold text-navy-mid uppercase tracking-wide mb-2">
+          <h2 className="text-sm font-bold text-accent uppercase tracking-wide mb-2">
             {isCustom ? 'Team Standings (Playoff Seeding)' : 'League Standings'}
           </h2>
           <StandingsTable

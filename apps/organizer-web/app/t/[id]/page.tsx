@@ -111,16 +111,16 @@ export default async function PublicTournamentPage({
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="relative overflow-hidden bg-gradient-to-br from-navy-deep via-navy-mid to-navy-light text-white">
+      <header className="relative overflow-hidden bg-surface border-b border-line text-ink">
         <div
           aria-hidden
-          className="ball-texture absolute -top-8 -right-6 h-32 w-32 rounded-full opacity-90"
-          style={{ background: 'radial-gradient(circle at 35% 35%, #f2942e, #d2621c)' }}
+          className="absolute -top-16 -right-16 h-48 w-48 rounded-full opacity-25 blur-2xl"
+          style={{ background: 'radial-gradient(circle at 35% 35%, #d4ff3a, transparent 70%)' }}
         />
         <div className="relative max-w-2xl mx-auto px-4 py-6 text-center">
           <Image src="/logo.png" alt="PicklerAlly DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
           <h1 className="text-2xl font-bold tracking-tight">{tournament.name}</h1>
-          <p className="text-[#dbe4f5] text-sm mt-1 font-medium">
+          <p className="text-ink-muted text-sm mt-1 font-medium">
             {tournament.date} · 📍 {venueName} · 🕐 {timeslotLabel(tournament.timeslot)}
           </p>
         </div>
@@ -131,8 +131,8 @@ export default async function PublicTournamentPage({
           <div className={cardClass}>
             {isLeaguePlayoffs ? (
               <>
-                <h2 className="text-lg font-bold text-slate-900 mb-2">Who&apos;s Playing</h2>
-                <p className="text-sm text-slate-500 mb-3">
+                <h2 className="text-lg font-bold text-ink mb-2">Who&apos;s Playing</h2>
+                <p className="text-sm text-ink-muted mb-3">
                   {tournament.max_players != null
                     ? `${playerCount}/${tournament.max_players} confirmed`
                     : `${playerCount} confirmed`}
@@ -147,8 +147,8 @@ export default async function PublicTournamentPage({
               </>
             ) : (
               <>
-                <h2 className="text-lg font-bold text-slate-900 mb-2">Join This League</h2>
-                <p className="text-sm text-slate-500 mb-3">
+                <h2 className="text-lg font-bold text-ink mb-2">Join This League</h2>
+                <p className="text-sm text-ink-muted mb-3">
                   {tournament.max_players != null
                     ? `${playerCount}/${tournament.max_players} signed up — ${remaining} spot${remaining === 1 ? '' : 's'} left`
                     : `${playerCount} signed up so far`}
@@ -166,7 +166,7 @@ export default async function PublicTournamentPage({
         )}
 
         <div className={cardClass}>
-          <h2 className="text-lg font-bold text-slate-900 mb-3">
+          <h2 className="text-lg font-bold text-ink mb-3">
             Players ({(players ?? []).length})
           </h2>
           <ul className="space-y-2">
@@ -175,7 +175,7 @@ export default async function PublicTournamentPage({
                 <li key={p.id}>
                   <Link
                     href={`/p/${p.person_id}`}
-                    className="block rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-navy-deep hover:bg-navy-mid/10 transition-colors"
+                    className="block rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-ink hover:bg-navy-mid/10 transition-colors"
                   >
                     {p.name}
                   </Link>
@@ -183,7 +183,7 @@ export default async function PublicTournamentPage({
               ) : (
                 <li
                   key={p.id}
-                  className="rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-600"
+                  className="rounded-lg bg-surface-2 px-3 py-2 text-sm font-semibold text-ink-muted"
                 >
                   {p.name}
                 </li>
@@ -193,7 +193,7 @@ export default async function PublicTournamentPage({
         </div>
 
         <div className={cardClass}>
-          <h2 className="text-lg font-bold text-slate-900 mb-3">
+          <h2 className="text-lg font-bold text-ink mb-3">
             {isLeaguePlayoffs ? 'League Standings' : 'Standings'}
           </h2>
           <StandingsTable
@@ -205,7 +205,7 @@ export default async function PublicTournamentPage({
               losses: s.losses,
               medal: ['🥇', '🥈', '🥉'][i],
               medalLabel: ['1st place', '2nd place', '3rd place'][i],
-              nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`,
+              nameClassName: `${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`,
             }))}
           />
         </div>
@@ -216,7 +216,7 @@ export default async function PublicTournamentPage({
 
           return (
             <div key={stage} className={cardClass}>
-              <h2 className="text-lg font-bold text-slate-900 mb-3">
+              <h2 className="text-lg font-bold text-ink mb-3">
                 {splitByStage ? STAGE_LABELS[stage] : 'Schedule'}
               </h2>
               <ul className="space-y-2 text-sm">
@@ -250,7 +250,7 @@ export default async function PublicTournamentPage({
                         </span>
                       </span>
                       {m.status === 'complete' && (
-                        <span className="stat-num font-bold text-navy-mid">
+                        <span className="stat-num font-bold text-accent">
                           {m.score_a}-{m.score_b}
                         </span>
                       )}

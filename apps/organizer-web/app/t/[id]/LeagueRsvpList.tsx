@@ -35,7 +35,7 @@ export default async function LeagueRsvpList({
 
   if ((people ?? []).length === 0) {
     return (
-      <p className="text-sm text-slate-500 italic">
+      <p className="text-sm text-ink-muted italic">
         Nobody&apos;s on the invite list yet. Ask the organizer to add you.
       </p>
     );

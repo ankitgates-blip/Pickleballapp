@@ -20,10 +20,10 @@ export default function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center text-center gap-3 py-4">
-      <div className="w-12 h-12 rounded-full bg-[#f4f1ea] text-navy-mid/50 flex items-center justify-center">
+      <div className="w-12 h-12 rounded-full bg-navy-tint text-accent/50 flex items-center justify-center">
         {icon}
       </div>
-      <p className={`text-sm max-w-xs ${tone === 'dark' ? 'text-page-ink-muted' : 'text-slate-500'}`}>{children}</p>
+      <p className={`text-sm max-w-xs ${tone === 'dark' ? 'text-page-ink-muted' : 'text-ink-muted'}`}>{children}</p>
       {cta}
     </div>
   );

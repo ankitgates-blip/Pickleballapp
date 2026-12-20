@@ -26,7 +26,7 @@ export default function DeletePersonButton({
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      className="text-sm font-bold text-red-600 hover:text-red-700 disabled:opacity-50"
+      className="text-sm font-bold text-rose-300 hover:text-rose-300 disabled:opacity-50"
     >
       {isPending ? 'Deleting…' : '🗑 Delete Player Completely'}
     </button>

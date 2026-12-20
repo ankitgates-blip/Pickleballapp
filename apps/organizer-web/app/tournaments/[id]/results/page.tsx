@@ -211,25 +211,25 @@ export default async function ResultsPage({
     const teamBWon = isComplete && (m.score_b ?? 0) > (m.score_a ?? 0);
 
     return (
-      <li key={m.id} className="text-sm border-b border-slate-100 last:border-0 pb-2">
+      <li key={m.id} className="text-sm border-b border-line last:border-0 pb-2">
         {m.stage === 'league' && (
-          <div className="text-xs font-semibold text-navy-mid uppercase tracking-wide mb-1">
+          <div className="text-xs font-semibold text-accent uppercase tracking-wide mb-1">
             Round {m.round}
           </div>
         )}
         <div className="flex items-center justify-between">
-          <span className={teamAWon ? 'font-extrabold text-slate-900' : 'font-medium text-slate-600'}>
+          <span className={teamAWon ? 'font-extrabold text-ink' : 'font-medium text-ink-muted'}>
             {teamAWon && <span className="mr-1">🏆</span>}
             {teamAName}
           </span>
           <span className="text-muted text-xs">vs</span>
-          <span className={teamBWon ? 'font-extrabold text-slate-900' : 'font-medium text-slate-600'}>
+          <span className={teamBWon ? 'font-extrabold text-ink' : 'font-medium text-ink-muted'}>
             {teamBWon && <span className="mr-1">🏆</span>}
             {teamBName}
           </span>
         </div>
         {isComplete ? (
-          <div className="stat-num text-center font-bold text-navy-mid mt-1">
+          <div className="stat-num text-center font-bold text-accent mt-1">
             {m.score_a}-{m.score_b}
           </div>
         ) : (
@@ -295,7 +295,7 @@ export default async function ResultsPage({
       )}
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">
+        <h2 className="text-lg font-bold text-ink mb-3">
           Players ({(players ?? []).length})
         </h2>
         <ul className="space-y-2">
@@ -304,7 +304,7 @@ export default async function ResultsPage({
               <li key={p.id}>
                 <Link
                   href={`/p/${p.person_id}`}
-                  className="block rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-navy-deep hover:bg-navy-mid/10 transition-colors"
+                  className="block rounded-lg bg-navy-tint px-3 py-2 text-sm font-semibold text-ink hover:bg-navy-mid/10 transition-colors"
                 >
                   {p.name}
                 </Link>
@@ -312,7 +312,7 @@ export default async function ResultsPage({
             ) : (
               <li
                 key={p.id}
-                className="rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-600"
+                className="rounded-lg bg-surface-2 px-3 py-2 text-sm font-semibold text-ink-muted"
               >
                 {p.name}
               </li>
@@ -322,10 +322,10 @@ export default async function ResultsPage({
       </div>
 
       <div className={`${cardClass} mb-6 overflow-x-auto`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">{standingsTitle}</h2>
+        <h2 className="text-lg font-bold text-ink mb-3">{standingsTitle}</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-slate-500 border-b border-slate-200">
+            <tr className="text-left text-ink-muted border-b border-line">
               <th className="pb-2 font-semibold">{isIndividualFormat ? 'Player' : 'Team'}</th>
               {isLadderFormat && (
                 <th className="pb-2 font-semibold text-center">Ladder Pts</th>
@@ -345,13 +345,13 @@ export default async function ResultsPage({
                   const games = s.wins + s.losses;
                   const avgDiff = games > 0 ? (s.pointsFor - s.pointsAgainst) / games : 0;
                   return (
-                    <tr key={s.playerId} className="border-b border-slate-100 last:border-0">
-                      <td className={`py-2 ${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`}>
+                    <tr key={s.playerId} className="border-b border-line last:border-0">
+                      <td className={`py-2 ${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`}>
                         {medal && <span className="mr-1.5" role="img" aria-label={medalLabel}>{medal}</span>}
                         {playerById.get(s.playerId)}
                       </td>
-                      <td className="stat-num py-2 text-center text-navy-mid font-extrabold">{s.ladderPoints}</td>
-                      <td className="stat-num py-2 text-center text-navy-mid font-extrabold">{s.wins}</td>
+                      <td className="stat-num py-2 text-center text-accent font-extrabold">{s.ladderPoints}</td>
+                      <td className="stat-num py-2 text-center text-accent font-extrabold">{s.wins}</td>
                       <td className="stat-num py-2 text-center text-muted font-semibold">{s.losses}</td>
                       <td className="stat-num py-2 text-center font-bold">
                         {avgDiff >= 0 ? '+' : ''}
@@ -365,12 +365,12 @@ export default async function ResultsPage({
                     const medal = ['🥇', '🥈', '🥉'][i];
                     const medalLabel = ['1st place', '2nd place', '3rd place'][i];
                     return (
-                      <tr key={s.playerId} className="border-b border-slate-100 last:border-0">
-                        <td className={`py-2 ${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`}>
+                      <tr key={s.playerId} className="border-b border-line last:border-0">
+                        <td className={`py-2 ${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`}>
                           {medal && <span className="mr-1.5" role="img" aria-label={medalLabel}>{medal}</span>}
                           {playerById.get(s.playerId)}
                         </td>
-                        <td className="stat-num py-2 text-center text-navy-mid font-extrabold">{s.wins}</td>
+                        <td className="stat-num py-2 text-center text-accent font-extrabold">{s.wins}</td>
                         <td className="stat-num py-2 text-center text-muted font-semibold">{s.losses}</td>
                         <td className="stat-num py-2 text-center font-bold">
                           {s.pointsFor - s.pointsAgainst > 0 ? '+' : ''}
@@ -383,12 +383,12 @@ export default async function ResultsPage({
                     const medal = ['🥇', '🥈', '🥉'][i];
                     const medalLabel = ['1st place', '2nd place', '3rd place'][i];
                     return (
-                      <tr key={s.teamId} className="border-b border-slate-100 last:border-0">
-                        <td className={`py-2 ${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-slate-900`}>
+                      <tr key={s.teamId} className="border-b border-line last:border-0">
+                        <td className={`py-2 ${i === 0 ? 'font-extrabold text-base' : 'font-semibold'} text-ink`}>
                           {medal && <span className="mr-1.5" role="img" aria-label={medalLabel}>{medal}</span>}
                           {teamById.get(s.teamId)}
                         </td>
-                        <td className="stat-num py-2 text-center text-navy-mid font-extrabold">{s.wins}</td>
+                        <td className="stat-num py-2 text-center text-accent font-extrabold">{s.wins}</td>
                         <td className="stat-num py-2 text-center text-muted font-semibold">{s.losses}</td>
                         <td className="stat-num py-2 text-center font-bold">
                           {s.pointsFor - s.pointsAgainst > 0 ? '+' : ''}
@@ -409,14 +409,14 @@ export default async function ResultsPage({
           if (stageMatches.length === 0) return null;
           return (
             <div key={stage} className={`${cardClass} mb-6`}>
-              <h2 className="text-lg font-bold text-slate-900 mb-3">{STAGE_LABELS[stage]}</h2>
+              <h2 className="text-lg font-bold text-ink mb-3">{STAGE_LABELS[stage]}</h2>
               <ul className="space-y-2">{stageMatches.map(renderMatch)}</ul>
             </div>
           );
         })
       ) : (
         <div className={cardClass}>
-          <h2 className="text-lg font-bold text-slate-900 mb-3">All Matches</h2>
+          <h2 className="text-lg font-bold text-ink mb-3">All Matches</h2>
           <ul className="space-y-2">
             {(matches ?? []).filter((m) => m.team_b_id !== null).map(renderMatch)}
           </ul>

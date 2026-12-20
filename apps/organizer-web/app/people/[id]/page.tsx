@@ -421,7 +421,7 @@ export default async function PersonDetailPage({
       {signatureShotBadges.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-6">
           {signatureShotBadges.map((b) => (
-            <span key={b.value} className={`${pillClass} bg-amber-50 text-amber-900`}>
+            <span key={b.value} className={`${pillClass} bg-amber-400/10 text-amber-300`}>
               {b.emoji} {b.skillName} — {b.funnyName}
             </span>
           ))}
@@ -460,7 +460,7 @@ export default async function PersonDetailPage({
             </summary>
             <div className={`${cardClass} flex flex-col gap-3 max-w-md mb-3`}>
               <form action={uploadPersonPhotoWithId} className="flex items-center gap-2">
-                <label className="text-sm font-semibold text-slate-700 flex-1">
+                <label className="text-sm font-semibold text-ink flex-1">
                   Photo
                   <input
                     type="file"
@@ -477,7 +477,7 @@ export default async function PersonDetailPage({
               {person.photo_url && (
                 <form action={removePersonPhotoWithId}>
                   <SaveButton
-                    className="text-xs font-semibold text-red-600 hover:underline"
+                    className="text-xs font-semibold text-rose-300 hover:underline"
                     pendingLabel="Removing…"
                   >
                     Remove photo
@@ -486,7 +486,7 @@ export default async function PersonDetailPage({
               )}
             </div>
             <form action={updatePersonProfileWithId} className={`${cardClass} flex flex-col gap-3 max-w-md`}>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Name
                 <input
                   type="text"
@@ -496,7 +496,7 @@ export default async function PersonDetailPage({
                   className={`${inputClass} mt-1`}
                 />
               </label>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Player No.
                 <input
                   type="text"
@@ -508,7 +508,7 @@ export default async function PersonDetailPage({
                   className={`${inputClass} mt-1`}
                 />
               </label>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Nickname
                 <input
                   type="text"
@@ -518,7 +518,7 @@ export default async function PersonDetailPage({
                   className={`${inputClass} mt-1`}
                 />
               </label>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Handedness
                 <select name="handedness" defaultValue={person.handedness ?? ''} className={`${inputClass} mt-1`}>
                   <option value="">Not set</option>
@@ -529,7 +529,7 @@ export default async function PersonDetailPage({
                   ))}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Age
                 <input
                   type="number"
@@ -539,7 +539,7 @@ export default async function PersonDetailPage({
                   className={`${inputClass} mt-1`}
                 />
               </label>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Playing Style
                 <select name="playingStyle" defaultValue={person.playing_style ?? ''} className={`${inputClass} mt-1`}>
                   <option value="">Not set</option>
@@ -550,7 +550,7 @@ export default async function PersonDetailPage({
                   ))}
                 </select>
               </label>
-              <label className="text-sm font-semibold text-slate-700">
+              <label className="text-sm font-semibold text-ink">
                 Paddle Brand
                 <select name="paddleBrand" defaultValue={person.paddle_brand ?? ''} className={`${inputClass} mt-1`}>
                   <option value="">Not set</option>
@@ -562,12 +562,12 @@ export default async function PersonDetailPage({
                 </select>
               </label>
               <fieldset>
-                <legend className="text-sm font-semibold text-slate-700 mb-1">
+                <legend className="text-sm font-semibold text-ink mb-1">
                   Signature Shot Badges (up to 4)
                 </legend>
                 <div className="flex flex-wrap gap-3">
                   {SIGNATURE_SHOT_OPTIONS.map((b) => (
-                    <label key={b.value} className="flex items-center gap-1.5 text-sm text-slate-600">
+                    <label key={b.value} className="flex items-center gap-1.5 text-sm text-ink-muted">
                       <input
                         type="checkbox"
                         name="signatureShot"
@@ -581,10 +581,10 @@ export default async function PersonDetailPage({
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="text-sm font-semibold text-slate-700 mb-1">Strengths</legend>
+                <legend className="text-sm font-semibold text-ink mb-1">Strengths</legend>
                 <div className="flex flex-wrap gap-3">
                   {STRENGTH_OPTIONS.map((s) => (
-                    <label key={s.value} className="flex items-center gap-1.5 text-sm text-slate-600">
+                    <label key={s.value} className="flex items-center gap-1.5 text-sm text-ink-muted">
                       <input
                         type="checkbox"
                         name="strengths"
@@ -633,17 +633,17 @@ export default async function PersonDetailPage({
       </div>
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">This Month</h2>
+        <h2 className="text-lg font-bold text-ink mb-3">This Month</h2>
         <div className="grid grid-cols-3 gap-3">
-          <div className="col-span-2 rounded-2xl bg-gradient-to-br from-navy-deep to-navy-mid text-white p-4 flex flex-col justify-between">
-            <span className="text-xs font-semibold text-white/60 uppercase tracking-wide">
+          <div className="col-span-2 rounded-2xl bg-surface-2 border border-line text-ink p-4 flex flex-col justify-between">
+            <span className="text-[11px] font-bold text-ink-muted uppercase tracking-[0.12em]">
               Win rate
             </span>
             <div>
-              <div className="stat-num text-4xl font-black">
+              <div className="score-num text-5xl text-accent">
                 {thisMonthFull?.winPercentage != null ? `${thisMonthFull.winPercentage}%` : '—'}
               </div>
-              <div className="stat-num text-xs text-white/70 mt-1">
+              <div className="stat-num text-xs text-ink-muted mt-1">
                 {thisMonth.gamesWon}W – {thisMonth.gamesLost}L
                 {thisMonthFull?.trend && thisMonthFull.trendPointsChange !== null && (
                   <span className={`ml-2 ${trendColorClass(thisMonthFull.trend)}`}>
@@ -654,27 +654,27 @@ export default async function PersonDetailPage({
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <div className="flex-1 rounded-2xl bg-slate-50 p-3 flex flex-col items-center justify-center text-center">
-              <div className="stat-num text-xl font-extrabold text-navy-mid">{thisMonth.gamesWon}</div>
-              <div className="text-[11px] text-slate-500">Games won</div>
+            <div className="flex-1 rounded-2xl bg-surface-2 p-3 flex flex-col items-center justify-center text-center">
+              <div className="stat-num text-xl font-extrabold text-accent">{thisMonth.gamesWon}</div>
+              <div className="text-[11px] text-ink-muted">Games won</div>
             </div>
-            <div className="flex-1 rounded-2xl bg-gradient-to-br from-[#fdf6e8] to-white border-2 border-gold/50 p-3 flex flex-col items-center justify-center text-center">
-              <div className="stat-num text-xl font-extrabold text-amber-600">
+            <div className="flex-1 rounded-2xl bg-gradient-to-br from-accent/10 to-surface border-2 border-accent/50 p-3 flex flex-col items-center justify-center text-center">
+              <div className="stat-num text-xl font-extrabold text-amber-300">
                 {thisMonth.tournamentsWon}
               </div>
-              <div className="text-[11px] text-slate-500">Leagues won</div>
+              <div className="text-[11px] text-ink-muted">Leagues won</div>
             </div>
           </div>
         </div>
       </div>
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">Achievements</h2>
+        <h2 className="text-lg font-bold text-ink mb-3">Achievements</h2>
         <AchievementsGrid achievements={achievements} />
       </div>
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">By Location</h2>
+        <h2 className="text-lg font-bold text-ink mb-3">By Location</h2>
         {stats.matchesByLocation.length > 0 ? (
           <ul className="space-y-2 text-sm">
             {stats.matchesByLocation.map((l) => {
@@ -682,14 +682,14 @@ export default async function PersonDetailPage({
               return (
                 <li
                   key={l.location}
-                  className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0"
+                  className="flex items-center justify-between border-b border-line pb-2 last:border-0"
                 >
-                  <span className="font-semibold text-slate-900">{l.location}</span>
+                  <span className="font-semibold text-ink">{l.location}</span>
                   <span className="text-right">
-                    <span className="stat-num font-bold text-navy-mid">
+                    <span className="stat-num font-bold text-accent">
                       {l.count} match{l.count === 1 ? '' : 'es'}
                     </span>
-                    <span className="stat-num block text-xs text-slate-500">
+                    <span className="stat-num block text-xs text-ink-muted">
                       {locationWinPercentage}%{' '}
                       <span className="text-gold-bright">
                         {renderStars(starRating(locationWinPercentage))}
@@ -706,16 +706,16 @@ export default async function PersonDetailPage({
       </div>
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">Win Rate Trend</h2>
+        <h2 className="text-lg font-bold text-ink mb-3">Win Rate Trend</h2>
 
-        <h3 className="text-sm font-bold text-slate-700 mb-2">Weekly</h3>
+        <h3 className="text-sm font-bold text-ink mb-2">Weekly</h3>
         {stats.weekly.length > 0 ? (
           <ul className="space-y-1 text-sm mb-4">
             {stats.weekly.slice(0, 4).map((p) => (
               <li key={p.period} className="flex items-center justify-between">
-                <span className="text-slate-600">{p.period}</span>
+                <span className="text-ink-muted">{p.period}</span>
                 <span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-ink">
                     {p.winPercentage !== null ? `${p.winPercentage}%` : 'No matches'}
                   </span>{' '}
                   <span className={`text-xs font-semibold ${trendColorClass(p.trend)}`}>
@@ -729,14 +729,14 @@ export default async function PersonDetailPage({
           <p className="text-muted text-sm mb-4">No matches played yet.</p>
         )}
 
-        <h3 className="text-sm font-bold text-slate-700 mb-2">Monthly</h3>
+        <h3 className="text-sm font-bold text-ink mb-2">Monthly</h3>
         {stats.monthly.length > 0 ? (
           <ul className="space-y-1 text-sm mb-4">
             {stats.monthly.slice(0, 6).map((p) => (
               <li key={p.period} className="flex items-center justify-between">
-                <span className="text-slate-600">{p.period}</span>
+                <span className="text-ink-muted">{p.period}</span>
                 <span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-ink">
                     {p.winPercentage !== null ? `${p.winPercentage}%` : 'No matches'}
                   </span>{' '}
                   <span className={`text-xs font-semibold ${trendColorClass(p.trend)}`}>
@@ -750,14 +750,14 @@ export default async function PersonDetailPage({
           <p className="text-muted text-sm mb-4">No matches played yet.</p>
         )}
 
-        <h3 className="text-sm font-bold text-slate-700 mb-2">Yearly</h3>
+        <h3 className="text-sm font-bold text-ink mb-2">Yearly</h3>
         {stats.yearly.length > 0 ? (
           <ul className="space-y-1 text-sm">
             {stats.yearly.map((p) => (
               <li key={p.period} className="flex items-center justify-between">
-                <span className="text-slate-600">{p.period}</span>
+                <span className="text-ink-muted">{p.period}</span>
                 <span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-ink">
                     {p.winPercentage !== null ? `${p.winPercentage}%` : 'No matches'}
                   </span>{' '}
                   <span className={`text-xs font-semibold ${trendColorClass(p.trend)}`}>
@@ -773,30 +773,46 @@ export default async function PersonDetailPage({
       </div>
 
       <div className={`${cardClass} mb-6`}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">Head-to-Head</h2>
-        <p className="text-sm text-slate-700">
-          <span className="font-semibold">Toughest opponent:</span>{' '}
-          {stats.toughestOpponent
-            ? `${nameFor(stats.toughestOpponent.personId)} (${stats.toughestOpponent.wins}-${stats.toughestOpponent.losses})`
-            : 'Not enough matches yet'}
-        </p>
-        <p className="text-sm text-slate-700 mt-1">
-          <span className="font-semibold">Best partner:</span>{' '}
-          {stats.bestPartner
-            ? `${nameFor(stats.bestPartner.personId)} (${stats.bestPartner.wins}-${stats.bestPartner.losses})`
-            : 'Not enough matches yet'}
-        </p>
+        <h2 className="text-lg font-bold text-ink mb-3">Head-to-Head</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-line bg-surface-2 p-3.5">
+            <div className="text-[11px] font-bold tracking-[0.12em] uppercase text-accent">Best partner</div>
+            {stats.bestPartner ? (
+              <>
+                <div className="font-bold text-base text-ink mt-1.5">{nameFor(stats.bestPartner.personId)}</div>
+                <div className="stat-num text-sm text-ink-muted">
+                  {stats.bestPartner.wins}–{stats.bestPartner.losses} together
+                </div>
+              </>
+            ) : (
+              <div className="text-sm text-ink-muted mt-1.5">Not enough matches yet</div>
+            )}
+          </div>
+          <div className="rounded-xl border border-line bg-surface-2 p-3.5">
+            <div className="text-[11px] font-bold tracking-[0.12em] uppercase text-loss">Toughest rival</div>
+            {stats.toughestOpponent ? (
+              <>
+                <div className="font-bold text-base text-ink mt-1.5">{nameFor(stats.toughestOpponent.personId)}</div>
+                <div className="stat-num text-sm text-ink-muted">
+                  {stats.toughestOpponent.wins}–{stats.toughestOpponent.losses} head to head
+                </div>
+              </>
+            ) : (
+              <div className="text-sm text-ink-muted mt-1.5">Not enough matches yet</div>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className={cardClass}>
-        <h2 className="text-lg font-bold text-slate-900 mb-3">
+        <h2 className="text-lg font-bold text-ink mb-3">
           Match History ({stats.matchHistory.length})
         </h2>
         <ul className="space-y-2 text-sm">
           {stats.matchHistory.map((m, i) => {
             const impact = matchImpacts[i];
             return (
-              <li key={i} className="flex items-center justify-between border-b border-slate-100 pb-2 last:border-0">
+              <li key={i} className="flex items-center justify-between border-b border-line pb-2 last:border-0">
                 <span>
                   <span className="text-muted mr-2">{m.tournamentDate}</span>
                   with <span className="font-semibold">{nameFor(m.partnerId)}</span> vs{' '}
@@ -809,22 +825,22 @@ export default async function PersonDetailPage({
                     <span className={`${pillClass} ${m.won ? 'bg-win/10 text-win' : 'bg-loss/10 text-loss'}`}>
                       {m.won ? 'W' : 'L'}
                     </span>
-                    <span className={`stat-num ${m.won ? 'font-bold text-navy-mid' : 'font-bold text-muted'}`}>
+                    <span className={`stat-num ${m.won ? 'font-bold text-accent' : 'font-bold text-muted'}`}>
                       {m.scoreFor}-{m.scoreAgainst}
                     </span>
                   </span>
                   {impact?.kind === 'streak' && (
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    <span className="text-[11px] font-bold text-accent bg-accent/10 rounded-full px-2 py-0.5 whitespace-nowrap">
                       🔥 Streak → {impact.length}
                     </span>
                   )}
                   {impact?.kind === 'upset' && (
-                    <span className="text-[11px] font-bold text-amber-700 bg-amber-50 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    <span className="text-[11px] font-bold text-amber-300 bg-amber-400/10 rounded-full px-2 py-0.5 whitespace-nowrap">
                       ⚔️ Upset win
                     </span>
                   )}
                   {impact?.kind === 'tough-loss' && (
-                    <span className="text-[11px] font-bold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    <span className="text-[11px] font-bold text-ink-muted bg-surface-2 rounded-full px-2 py-0.5 whitespace-nowrap">
                       Tough loss
                     </span>
                   )}
@@ -839,9 +855,9 @@ export default async function PersonDetailPage({
       </div>
 
       {role === 'owner' && (
-        <div className={`${cardClass} border-red-200 bg-red-50 mb-6 max-w-md`}>
-          <h2 className="text-sm font-bold text-red-800 mb-1">Danger Zone</h2>
-          <p className="text-xs text-red-700 mb-3">
+        <div className={`${cardClass} border-rose-500/30 bg-rose-500/10 mb-6 max-w-md`}>
+          <h2 className="text-sm font-bold text-rose-300 mb-1">Danger Zone</h2>
+          <p className="text-xs text-rose-300 mb-3">
             Permanently deletes this player from the database — not just this profile, but
             every tournament roster, team, and match they're part of. Use this to remove a
             wrongly-created or misspelled player, not to undo a real result.
