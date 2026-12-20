@@ -1,4 +1,5 @@
 // apps/organizer-web/app/tournaments/[id]/bracket/page.tsx
+import ScoreEntry from './ScoreEntry';
 import { Lock, LockOpen } from 'lucide-react';
 import Link from 'next/link';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
@@ -403,30 +404,13 @@ export default async function BracketPage({
               </summary>
               {canEditScoreValue ? (
                 <>
-                  <form action={enterScoreForMatch} className="flex items-center gap-3 mt-2 pl-1">
-                    <input
-                      name="scoreA"
-                      type="number"
-                      defaultValue={m.score_a ?? ''}
-                      placeholder="Team A"
-                      required
-                      inputMode="numeric"
-                      className={`${inputClass} w-24 min-h-[56px] text-2xl`}
-                    />
-                    <span className="text-muted font-bold">–</span>
-                    <input
-                      name="scoreB"
-                      type="number"
-                      defaultValue={m.score_b ?? ''}
-                      placeholder="Team B"
-                      required
-                      inputMode="numeric"
-                      className={`${inputClass} w-24 min-h-[56px] text-2xl`}
-                    />
-                    <SaveButton className={primaryButtonClass} pendingLabel="Saving…">
-                      Save
-                    </SaveButton>
-                  </form>
+                  <ScoreEntry
+                    action={enterScoreForMatch}
+                    initialA={m.score_a}
+                    initialB={m.score_b}
+                    teamAName={teamById.get(m.team_a_id!) ?? 'Team A'}
+                    teamBName={teamById.get(m.team_b_id) ?? 'Team B'}
+                  />
                   {isSkipped ? (
                     <p className="text-xs text-muted mt-2 pl-1">
                       Marked as skipped — enter a score above to un-skip it.

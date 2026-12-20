@@ -85,6 +85,9 @@ export type PersonStats = {
   matchHistory: PersonMatchRecord[];
   toughestOpponent: HeadToHeadRecord | null;
   bestPartner: HeadToHeadRecord | null;
+  // Full records with every partner / against every opponent, most games first.
+  partners: HeadToHeadRecord[];
+  opponents: HeadToHeadRecord[];
   lastPlayedDate: string | null;
   matchesByLocation: LocationCount[];
   winPercentage: number | null;

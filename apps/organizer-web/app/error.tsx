@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { primaryButtonClass } from '@/app/components/ui';
+import { headingClass, primaryButtonClass } from '@/app/components/ui';
 
 export default function Error({
   error,
@@ -16,7 +16,7 @@ export default function Error({
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background px-4 text-center">
-      <h1 className="text-xl font-bold text-page-ink">Something went wrong</h1>
+      <h1 className={`text-xl ${headingClass}`}>Something went wrong</h1>
       <p className="text-sm text-page-ink-muted max-w-sm">{error.message || 'An unexpected error occurred.'}</p>
       <button type="button" onClick={reset} className={primaryButtonClass}>
         Try again

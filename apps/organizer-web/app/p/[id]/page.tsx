@@ -1,9 +1,12 @@
 // apps/organizer-web/app/p/[id]/page.tsx
+import HeadToHeadLists from '@/app/components/HeadToHeadLists';
 import Image from 'next/image';
+import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { buildPersonMatchRecords } from '@/lib/stats/buildPersonMatchRecords';
 import { computePersonStats } from '@/lib/stats/personStats';
-import { starRating, renderStars } from '@/lib/stats/starRating';
+import { renderStars } from '@/lib/stats/starRating';
+import { computeSkillRatings, skillScore, skillStars, isProvisional } from '@/lib/stats/skillRating';
 import { renderTrend, trendColorClass } from '@/lib/stats/trend';
 import { winPercentageFromRecords } from '@/lib/stats/winRate';
 import { buildMatchImpacts } from '@/lib/stats/matchImpact';
@@ -14,12 +17,27 @@ import { computePointsLeaderboard, type PointsTournament } from '@/lib/stats/poi
 import { monthDateRange } from '@/lib/stats/monthRange';
 import { computeTournamentChampionPersonIds } from '@/lib/tournament/champion';
 import type { RawMatch, RawTeam, TournamentWon } from '@/lib/stats/types';
-import { cardClass, pillClass } from '@/app/components/ui';
+import { cardClass, headingClass, pillClass } from '@/app/components/ui';
 import PersonAvatar from '@/app/components/PersonAvatar';
 import AchievementsGrid from '@/app/components/AchievementsGrid';
 import { fetchAllByIds } from '@/lib/supabase/fetchAll';
 
 const MENTOR_GAP = 15; // percentage points a partner's overall win% must trail yours by to count as "carrying" them
+
+// Link preview when a player's page is shared on WhatsApp.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: p } = await supabase.from('people').select('name, nickname').eq('id', id).single();
+  if (!p) return { title: 'Player not found · PickleRally DXB' };
+  const title = p.nickname ? `${p.name} (${p.nickname})` : p.name;
+  const description = 'Player card, win rate, head-to-head records and match history on PickleRally DXB.';
+  return {
+    title: `${title} · PickleRally DXB`,
+    description,
+    openGraph: { title, description, type: 'profile', siteName: 'PickleRally DXB', images: ['/logo.png'] },
+  };
+}
 
 export default async function PublicPersonPage({
   params,
@@ -166,6 +184,7 @@ export default async function PublicPersonPage({
   }
 
   const stats = computePersonStats(records, tournamentsWon);
+  const skill = computeSkillRatings(completeMatches, teams).get(person.id);
   const nameFor = (personId: string) => personNameById.get(personId) ?? 'Unknown';
   const matchImpacts = buildMatchImpacts(stats.matchHistory, stats.winPercentage ?? 0, winPercentageByPersonId);
 
@@ -295,13 +314,13 @@ export default async function PublicPersonPage({
           style={{ background: 'radial-gradient(circle at 35% 35%, #d4ff3a, transparent 70%)' }}
         />
         <div className="relative max-w-2xl mx-auto px-4 py-6 text-center">
-          <Image src="/logo.png" alt="PicklerAlly DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
+          <Image src="/logo.png" alt="PickleRally DXB" width={40} height={40} className="mx-auto mb-2 rounded-full object-cover" />
           {person.photo_url && (
             <div className="flex justify-center mb-2">
               <PersonAvatar photoUrl={person.photo_url} name={person.name} size={64} />
             </div>
           )}
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className={`text-2xl ${headingClass}`}>
             {person.nickname ? `${person.name} (${person.nickname})` : person.name}
           </h1>
           <p className="text-ink-muted text-sm mt-1 font-medium">
@@ -310,10 +329,14 @@ export default async function PublicPersonPage({
           <p className="text-ink-muted text-sm font-medium">
             {stats.winPercentage !== null ? (
               <>
-                Win rate: {stats.winPercentage}%{' '}
-                <span className="text-gold-highlight">
-                  {renderStars(starRating(stats.winPercentage))}
-                </span>
+                Win rate: {stats.winPercentage}%
+                {skill && (
+                  <>
+                    {' '}· Skill {skillScore(skill.elo).toFixed(2)}{' '}
+                    <span className="text-gold-highlight">{renderStars(skillStars(skill.elo))}</span>
+                    {isProvisional(skill) && <span className="text-xs"> (provisional)</span>}
+                  </>
+                )}
               </>
             ) : (
               'No matches played yet'
@@ -381,10 +404,7 @@ export default async function PublicPersonPage({
                         {l.count} match{l.count === 1 ? '' : 'es'}
                       </span>
                       <span className="block text-xs text-ink-muted">
-                        {locationWinPercentage}%{' '}
-                        <span className="text-gold-bright">
-                          {renderStars(starRating(locationWinPercentage))}
-                        </span>
+                        {locationWinPercentage}% won
                       </span>
                     </span>
                   </li>
@@ -493,6 +513,7 @@ export default async function PublicPersonPage({
               )}
             </div>
           </div>
+          <HeadToHeadLists partners={stats.partners} opponents={stats.opponents} nameFor={nameFor} />
         </div>
 
         <div className={cardClass}>

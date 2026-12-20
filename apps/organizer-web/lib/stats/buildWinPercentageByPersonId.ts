@@ -27,10 +27,13 @@ export async function fetchOrganizerWinData(
 ): Promise<OrganizerWinData> {
   const { data: allTournaments } = await supabase
     .from('tournaments')
-    .select('id')
+    .select('id, date')
     .eq('organizer_id', organizerId);
 
   const allTournamentIds = (allTournaments ?? []).map((t: { id: string }) => t.id);
+  const dateByTournamentId = new Map<string, string>(
+    (allTournaments ?? []).map((t: { id: string; date: string | null }) => [t.id, t.date ?? ''])
+  );
 
   // Independent reads: send them together rather than one after another.
   const [{ data: allTeamsRaw }, { data: allPlayersRaw }, { data: allMatchesRaw }] = allTournamentIds.length
@@ -43,13 +46,15 @@ export async function fetchOrganizerWinData(
         ),
         fetchAllByIds<{
           tournament_id: string;
+          round: number | null;
+          stage: string | null;
           team_a_id: string | null;
           team_b_id: string | null;
           score_a: number | null;
           score_b: number | null;
           status: string;
         }>(allTournamentIds, (ids, from, to) =>
-          supabase.from('matches').select('tournament_id, team_a_id, team_b_id, score_a, score_b, status').in('tournament_id', ids).order('id').range(from, to)
+          supabase.from('matches').select('tournament_id, round, stage, team_a_id, team_b_id, score_a, score_b, status').in('tournament_id', ids).order('id').range(from, to)
         ),
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
@@ -58,9 +63,8 @@ export async function fetchOrganizerWinData(
     (allPlayersRaw ?? []).map((p: { id: string; person_id: string | null }) => [p.id, p.person_id])
   );
 
-  // tournamentId/tournamentDate/venueName never affect buildPersonMatchRecords' output beyond
-  // being copied through — only `.won` is read off the resulting records — so they're left as
-  // placeholders here.
+  // venueName is never read by the win-rate or skill-rating code, so it's left blank.
+  // tournamentId on teams is likewise unused.
   const allTeams: RawTeam[] = (allTeamsRaw ?? [])
     .map((t: { id: string; player_1_id: string; player_2_id: string }) => ({
       id: t.id,
@@ -78,13 +82,18 @@ export async function fetchOrganizerWinData(
     .map(
       (m: {
         tournament_id: string;
+        round: number | null;
+        stage: string | null;
         team_a_id: string | null;
         team_b_id: string | null;
         score_a: number | null;
         score_b: number | null;
       }) => ({
         tournamentId: m.tournament_id,
-        tournamentDate: '',
+        // Date, round and stage put matches in playing order for the skill rating.
+        tournamentDate: dateByTournamentId.get(m.tournament_id) ?? '',
+        round: m.round ?? 0,
+        stage: m.stage ?? 'league',
         venueName: '',
         teamAId: m.team_a_id!,
         teamBId: m.team_b_id!,

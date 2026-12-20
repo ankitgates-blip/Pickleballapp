@@ -3,7 +3,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireOrganizer, requireOwner } from '@/lib/supabase/requireOrganizer';
-import { shuffleIntoTeams } from '@/lib/tournament/shuffle';
+import { balancedTeams } from '@/lib/tournament/shuffle';
+import { fetchOrganizerWinData } from '@/lib/stats/buildWinPercentageByPersonId';
+import { computeSkillRatings, START_ELO } from '@/lib/stats/skillRating';
 
 const LEAGUE_PLAYOFFS_TEAM_CAP = 8;
 
@@ -56,11 +58,16 @@ export async function pairTeam(tournamentId: string, formData: FormData) {
 }
 
 export async function shuffleRemaining(tournamentId: string) {
-  const { supabase } = await requireOrganizer();
+  const { supabase, organizer } = await requireOrganizer();
+
+  // Skill ratings come from every completed match with this organizer, so start
+  // that read alongside this tournament's own.
+  const winDataPromise = fetchOrganizerWinData(supabase, organizer.id);
+  winDataPromise.catch(() => {}); // an early return below never awaits it
 
   const { data: players, error: playersError } = await supabase
     .from('players')
-    .select('id')
+    .select('id, person_id')
     .eq('tournament_id', tournamentId);
 
   if (playersError) {
@@ -113,7 +120,13 @@ export async function shuffleRemaining(tournamentId: string) {
     }
   }
 
-  const newTeams = shuffleIntoTeams(unpairedIds);
+  const winData = await winDataPromise;
+  const ratings = computeSkillRatings(winData.allCompleteMatches, winData.allTeams);
+  const personIdByPlayerId = new Map((players ?? []).map((p) => [p.id, p.person_id as string | null]));
+  const newTeams = balancedTeams(unpairedIds, (playerId) => {
+    const personId = personIdByPlayerId.get(playerId);
+    return (personId && ratings.get(personId)?.elo) || START_ELO;
+  });
 
   const { error } = await supabase.from('teams').insert(
     newTeams.map((t) => ({

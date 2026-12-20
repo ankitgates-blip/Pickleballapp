@@ -75,6 +75,26 @@ describe('computePersonStats', () => {
     expect(stats.bestPartner).toEqual({ personId: 'p-bob', wins: 2, losses: 0 });
   });
 
+  it('lists every partner and opponent record, most matches first', () => {
+    const matches: PersonMatchRecord[] = [
+      { tournamentId: 't1', tournamentDate: '2026-07-06', venueName: 'Pickle Turf', partnerId: 'p-bob', opponentIds: ['p-carol', 'p-dave'], scoreFor: 11, scoreAgainst: 7, won: true },
+      { tournamentId: 't2', tournamentDate: '2026-07-13', venueName: 'Pickle Turf', partnerId: 'p-bob', opponentIds: ['p-carol', 'p-eve'], scoreFor: 5, scoreAgainst: 11, won: false },
+      { tournamentId: 't3', tournamentDate: '2026-07-20', venueName: 'Pickle Turf', partnerId: 'p-zara', opponentIds: ['p-carol', 'p-dave'], scoreFor: 11, scoreAgainst: 3, won: true },
+    ];
+
+    const stats = computePersonStats(matches, []);
+
+    expect(stats.partners).toEqual([
+      { personId: 'p-bob', wins: 1, losses: 1 },
+      { personId: 'p-zara', wins: 1, losses: 0 },
+    ]);
+    expect(stats.opponents).toEqual([
+      { personId: 'p-carol', wins: 2, losses: 1 },
+      { personId: 'p-dave', wins: 2, losses: 0 },
+      { personId: 'p-eve', wins: 0, losses: 1 },
+    ]);
+  });
+
   it('returns null toughestOpponent/bestPartner when there are no matches', () => {
     const stats = computePersonStats([], []);
     expect(stats.toughestOpponent).toBeNull();

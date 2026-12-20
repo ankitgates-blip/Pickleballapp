@@ -111,6 +111,21 @@ function tallyByPerson(
   return table;
 }
 
+/** Every person's record, most matches together/against first, then best win rate. */
+export function listHeadToHead(
+  matches: PersonMatchRecord[],
+  getIds: (m: PersonMatchRecord) => string[]
+): HeadToHeadRecord[] {
+  return Array.from(tallyByPerson(matches, getIds).entries())
+    .map(([personId, r]) => ({ personId, wins: r.wins, losses: r.losses }))
+    .filter((r) => r.wins + r.losses > 0)
+    .sort((a, b) => {
+      const byGames = b.wins + b.losses - (a.wins + a.losses);
+      if (byGames !== 0) return byGames;
+      return winRate(b) - winRate(a);
+    });
+}
+
 function findToughestOpponent(matches: PersonMatchRecord[]): HeadToHeadRecord | null {
   const table = tallyByPerson(matches, (m) => m.opponentIds);
 
@@ -207,6 +222,8 @@ export function computePersonStats(
     matchHistory: sortedHistory,
     toughestOpponent: findToughestOpponent(matches),
     bestPartner: findBestPartner(matches),
+    partners: listHeadToHead(matches, (m) => [m.partnerId]),
+    opponents: listHeadToHead(matches, (m) => m.opponentIds),
     lastPlayedDate: sortedHistory[0]?.tournamentDate ?? null,
     matchesByLocation: countMatchesByLocation(matches),
     winPercentage:

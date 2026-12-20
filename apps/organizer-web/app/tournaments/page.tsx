@@ -161,8 +161,25 @@ export default async function TournamentsPage() {
               </Link>
             }
           >
-            No leagues yet — create your first one.
+            No leagues yet. Here&apos;s how to run your first one:
           </EmptyState>
+          <ol className="mt-4 space-y-3">
+            {[
+              { title: 'Create a league', body: 'Pick the venue, date, time slot and format. Set a player cap if courts are limited.' },
+              { title: 'Share the invite', body: 'Send the join link to your WhatsApp group. Players add their own names, no app needed.' },
+              { title: 'Play and score', body: 'Generate rounds, enter scores courtside, and share results and the leaderboard when you are done.' },
+            ].map((step, i) => (
+              <li key={step.title} className="flex gap-3 rounded-xl border border-line bg-surface-2 p-3.5">
+                <span className="score-num flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent text-lg">
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="block font-semibold text-ink">{step.title}</span>
+                  <span className="block text-sm text-ink-muted">{step.body}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       )}
 

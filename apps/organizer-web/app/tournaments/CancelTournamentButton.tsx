@@ -30,7 +30,7 @@ export default function CancelTournamentButton({
       type="button"
       onClick={handleClick}
       disabled={isPending}
-      className="text-xs font-bold text-loss hover:text-loss disabled:opacity-50"
+      className="min-h-11 px-2 text-xs font-bold text-loss hover:opacity-80 disabled:opacity-50"
     >
       {isPending ? 'Cancelling…' : '✕ Cancel'}
     </button>

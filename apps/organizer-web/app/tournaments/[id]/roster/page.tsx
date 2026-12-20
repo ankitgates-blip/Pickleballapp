@@ -394,7 +394,7 @@ export default async function RosterPage({
                 {!isCompleted && role === 'owner' && (
                   <form action={removePlayerForPlayer}>
                     <SaveButton
-                      className="text-xs font-semibold text-accent hover:text-loss transition-colors disabled:opacity-50"
+                      className="min-h-11 px-2 text-xs font-semibold text-accent hover:text-loss transition-colors disabled:opacity-50"
                       pendingLabel="Removing…"
                     >
                       Remove

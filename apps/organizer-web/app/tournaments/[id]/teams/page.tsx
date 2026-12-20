@@ -142,8 +142,8 @@ export default async function TeamsPage({
           {unpairedPlayers.length >= 2 && (
             <div className={`${cardClass} mb-6 text-center`}>
               <p className="text-ink-muted mb-3">
-                {unpairedPlayers.length} players unpaired. Shuffle them into random teams, or
-                pair manually below.
+                {unpairedPlayers.length} players unpaired. Shuffle them into balanced teams
+                (strongest with weakest, by skill rating), or pair manually below.
               </p>
               <form action={shuffleRemainingWithId}>
                 <SaveButton className={accentButtonClass} pendingLabel="Shuffling…">
