@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
+import PageHero from '@/app/components/PageHero';
+import { GavelArt } from '@/app/components/art/HeroArt';
 import AlertBanner from '@/app/components/AlertBanner';
 import SaveButton from '@/app/components/SaveButton';
-import { accentButtonClass, cardClass, headingClass, pillClass } from '@/app/components/ui';
+import { accentButtonClass, cardClass, pillClass } from '@/app/components/ui';
 import { AUCTION_STATUS_LABEL as STATUS_LABEL, formatMoney } from '@/lib/auction/view';
 import AuctionRulesFields from './AuctionRulesFields';
 import { createAuctionLeague } from './actions';
@@ -20,11 +22,12 @@ export default async function AuctionLeaguesPage({ searchParams }: { searchParam
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
-      <h1 className={`text-2xl ${headingClass} mb-1`}>Auction leagues</h1>
-      <p className="text-sm text-ink-muted mb-6">
-        IPL style: you name the team owners, every owner gets the same kitty, each player has a base
-        price, and owners bid to build their squads.
-      </p>
+      <PageHero
+        kicker="Live bidding"
+        title="Auction leagues"
+        subtitle="IPL style: you name the team owners, every owner gets the same kitty, each player has a base price, and owners bid to build their squads."
+        art={<GavelArt className="h-full w-full" />}
+      />
 
       {error && <AlertBanner tone="error" className="mb-4">{error}</AlertBanner>}
 

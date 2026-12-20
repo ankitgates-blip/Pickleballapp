@@ -60,12 +60,19 @@ export default function TournamentCard({
   const meta = STATUS_META[status];
   const isVenuePickleturf = isPickleturf(venue);
   return (
-    <div className="flex rounded-2xl border border-line bg-surface overflow-hidden transition-colors hover:border-accent/50">
+    <div className="nc-lift relative flex rounded-2xl border border-line bg-surface overflow-hidden hover:border-accent/50">
+      {status === 'today' && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-30 blur-2xl"
+          style={{ background: 'radial-gradient(circle, var(--nc-accent), transparent 70%)' }}
+        />
+      )}
       <div className="w-1 flex-shrink-0" style={{ background: meta.rail }} />
       <div className="flex-1 min-w-0 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
-          <span className="text-xs font-bold tracking-[0.12em] whitespace-nowrap" style={{ color: meta.text }}>
-            {meta.glyph} {meta.label} · {dateLabel}
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.12em] whitespace-nowrap" style={{ color: meta.text }}>
+            {status === 'today' ? <span className="nc-live-dot" aria-hidden /> : meta.glyph} {meta.label} · {dateLabel}
           </span>
           <span
             className="text-[11px] font-semibold rounded-md px-2 py-1 whitespace-nowrap text-ink bg-surface-2 border border-line"
@@ -79,8 +86,8 @@ export default function TournamentCard({
         {champion && (
           <>
             <div className="h-px w-10 mb-2.5" style={{ background: 'linear-gradient(to right, var(--nc-accent), transparent)' }} />
-            <div className="text-sm font-bold mb-0.5" style={{ color: 'var(--nc-gold-highlight)' }} aria-label="Champion">
-              🥇 {champion}
+            <div className="text-sm font-bold mb-0.5" aria-label="Champion">
+              🥇 <span className="nc-gold-sheen">{champion}</span>
             </div>
             {runnerUp && (
               <div className="text-sm mb-2.5" style={{ color: 'var(--nc-ink-muted)' }} aria-label="Runner-up">

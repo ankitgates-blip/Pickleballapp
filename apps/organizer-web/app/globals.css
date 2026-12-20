@@ -120,3 +120,170 @@ h1 {
 .stat-num {
   font-variant-numeric: tabular-nums;
 }
+
+/* ------------------------------------------------------------------
+   Motion & graphics layer (2026-12 "Night Court Live" enhancement).
+   Everything here is decoration: it never carries information, and
+   prefers-reduced-motion switches every animation off at the bottom.
+   ------------------------------------------------------------------ */
+
+/* Page atmosphere: a soft lime glow top-right, a cool glow bottom-left and
+   faint court lines, fixed behind all content. */
+.nc-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 110% -10%, color-mix(in srgb, var(--nc-accent) 10%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at -20% 110%, color-mix(in srgb, #38bdf8 7%, transparent), transparent 60%);
+}
+.nc-atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(to right, var(--nc-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--nc-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%);
+}
+
+@keyframes nc-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.nc-rise { animation: nc-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.nc-stagger > * { animation: nc-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.nc-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.nc-stagger > *:nth-child(2) { animation-delay: 0.10s; }
+.nc-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+.nc-stagger > *:nth-child(4) { animation-delay: 0.22s; }
+.nc-stagger > *:nth-child(5) { animation-delay: 0.28s; }
+.nc-stagger > *:nth-child(6) { animation-delay: 0.34s; }
+.nc-stagger > *:nth-child(7) { animation-delay: 0.40s; }
+.nc-stagger > *:nth-child(8) { animation-delay: 0.46s; }
+.nc-stagger > *:nth-child(n+9) { animation-delay: 0.52s; }
+
+/* Cards that lift and catch a lime edge-light on hover. */
+.nc-lift {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s, border-color 0.25s;
+}
+.nc-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px -16px color-mix(in srgb, var(--nc-accent) 45%, transparent),
+              0 0 0 1px color-mix(in srgb, var(--nc-accent) 40%, transparent);
+}
+
+/* Bouncing pickleball: the ball drops, squashes on the court, springs back. */
+@keyframes nc-bounce {
+  0%, 100% { transform: translateY(0) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  8%       { transform: translateY(-4%) scale(0.97, 1.03); }
+  50%      { transform: translateY(-62%) scale(1, 1); animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1); }
+}
+@keyframes nc-shadow {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50%      { transform: scale(0.45); opacity: 0.18; }
+}
+@keyframes nc-spin { to { transform: rotate(360deg); } }
+.nc-bounce { animation: nc-bounce 1.4s infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+.nc-bounce-shadow { animation: nc-shadow 1.4s infinite cubic-bezier(0.4, 0, 0.6, 1); transform-origin: center; transform-box: fill-box; }
+.nc-spin { animation: nc-spin 2.8s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+@keyframes nc-float {
+  0%, 100% { transform: translateY(0) rotate(var(--nc-tilt, 0deg)); }
+  50%      { transform: translateY(-10px) rotate(calc(var(--nc-tilt, 0deg) + 6deg)); }
+}
+.nc-float { animation: nc-float 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.nc-float-slow { animation: nc-float 7.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes nc-swing-left  { 0%, 100% { transform: rotate(-18deg); } 45% { transform: rotate(14deg); } }
+@keyframes nc-swing-right { 0%, 100% { transform: rotate(18deg); }  55% { transform: rotate(-14deg); } }
+.nc-swing-left  { animation: nc-swing-left 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.nc-swing-right { animation: nc-swing-right 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* Live indicator: a dot that sends out a ripple. */
+@keyframes nc-ping {
+  0%   { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.nc-live-dot { position: relative; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: currentColor; }
+.nc-live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  animation: nc-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Metallic sheen sweeping across gold text (champions, awards). */
+@keyframes nc-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.nc-gold-sheen {
+  background: linear-gradient(100deg, var(--nc-gold-bright) 20%, var(--nc-gold-highlight) 40%, #fff7d6 50%, var(--nc-gold-highlight) 60%, var(--nc-gold-bright) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nc-sheen 4s linear infinite;
+}
+
+/* Light sweep over a hero banner. */
+@keyframes nc-sweep { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(320%) skewX(-20deg); } }
+.nc-sweep { position: relative; overflow: hidden; isolation: isolate; }
+.nc-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--nc-accent) 9%, transparent), transparent);
+  animation: nc-sweep 6s ease-in-out infinite;
+}
+
+/* The "+ New" button breathes so it reads as the main action. */
+@keyframes nc-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--nc-accent) 45%, transparent); }
+  50%      { box-shadow: 0 0 0 8px color-mix(in srgb, var(--nc-accent) 0%, transparent); }
+}
+.nc-breathe { animation: nc-breathe 2.4s ease-in-out infinite; }
+
+@keyframes nc-grow-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.nc-grow-up { animation: nc-grow-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+
+@keyframes nc-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
+.nc-twinkle { animation: nc-twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* Confetti for champions. */
+@keyframes nc-confetti-fall {
+  0%   { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--nc-drift, 0px), 340px, 0) rotate(var(--nc-turn, 540deg)); opacity: 0; }
+}
+.nc-confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: nc-confetti-fall var(--nc-dur, 2.6s) cubic-bezier(0.25, 0.6, 0.4, 1) var(--nc-delay, 0s) both;
+}
+
+/* Winning score: glows and pops in once. */
+@keyframes nc-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+.nc-score-win {
+  display: inline-block;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--nc-accent) 55%, transparent);
+  animation: nc-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-rise, .nc-stagger > *, .nc-bounce, .nc-bounce-shadow, .nc-spin, .nc-float, .nc-float-slow,
+  .nc-swing-left, .nc-swing-right, .nc-live-dot::after, .nc-gold-sheen, .nc-sweep::before, .nc-breathe,
+  .nc-grow-up, .nc-twinkle, .nc-confetti-piece, .nc-score-win {
+    animation: none !important;
+  }
+  .nc-confetti-piece { display: none; }
+  .nc-lift:hover { transform: none; }
+}

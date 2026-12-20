@@ -1,6 +1,7 @@
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
-import { headingClass } from '@/app/components/ui';
+import PageHero from '@/app/components/PageHero';
+import { PodiumArt } from '@/app/components/art/HeroArt';
 import EmptyState from '@/app/components/EmptyState';
 import { buildPersonMatchRecords } from '@/lib/stats/buildPersonMatchRecords';
 import { computeLocationLeaderboard, sortLeaderboardCardRows } from '@/lib/stats/locationLeaderboard';
@@ -298,7 +299,12 @@ export default async function LocationsPage({
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
-      <h1 className={`text-2xl ${headingClass} mb-1`}>Leaderboard</h1>
+      <PageHero
+        kicker="Race for the top"
+        title="Leaderboard"
+        subtitle="Points from every league this month, venue by venue."
+        art={<PodiumArt className="h-full w-full" />}
+      />
       <p className="text-xs text-page-ink-muted mb-3">
         10 pts per match win · 5 pts for a loss reaching 10–10 · +25 for a league win
         (+10 more for an undefeated one) · +10 for league runner-up · +10 for an 11-0

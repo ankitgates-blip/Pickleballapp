@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { requireOrganizer } from '@/lib/supabase/requireOrganizer';
 import OrganizerShell from '@/app/components/OrganizerShell';
+import PageHero from '@/app/components/PageHero';
+import { ShieldArt } from '@/app/components/art/HeroArt';
 import SaveButton from '@/app/components/SaveButton';
 import { cardClass, inputClass, primaryButtonClass, headingClass } from '@/app/components/ui';
 import { signOut } from '@/app/login/actions';
@@ -29,7 +31,7 @@ export default async function SettingsPage() {
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
-      <h1 className={`text-2xl ${headingClass} mb-2`}>Guests</h1>
+      <PageHero kicker="Settings" title="Guests" art={<ShieldArt className="h-full w-full" />} />
       <p className="text-sm text-page-ink-muted mb-4">
         A guest can create tournaments and leagues, generate rounds, and enter scores —
         they can never delete or edit anything.

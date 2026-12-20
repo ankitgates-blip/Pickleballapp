@@ -19,7 +19,9 @@ import PlayerOfTheMonthCard from './PlayerOfTheMonthCard';
 import RaceLeaderboardShareCard from './RaceLeaderboardShareCard';
 import LeaderboardTable, { type LeaderboardTableRow } from '@/app/components/LeaderboardTable';
 import OrganizerShell from '@/app/components/OrganizerShell';
-import { cardClass, headingClass, sectionKickerClass } from '@/app/components/ui';
+import PageHero from '@/app/components/PageHero';
+import { TrophyArt } from '@/app/components/art/HeroArt';
+import { cardClass, sectionKickerClass } from '@/app/components/ui';
 import { SIGNATURE_SHOT_OPTIONS } from '@/lib/people/profileOptions';
 import type { RawMatch, RawTeam } from '@/lib/stats/types';
 import { fetchAllByIds } from '@/lib/supabase/fetchAll';
@@ -255,7 +257,12 @@ export default async function PlayerOfTheMonthPage() {
 
   return (
     <OrganizerShell organizerName={organizer.name} role={role}>
-      <h1 className={`text-2xl ${headingClass} mb-6`}>Player of the Month</h1>
+      <PageHero
+        kicker="Awards"
+        title="Player of the Month"
+        subtitle="The month's standout, crowned from league results."
+        art={<TrophyArt className="h-full w-full" />}
+      />
 
       {venueSections.map(({ venue, lastMonthRow, winnerPerson, winnerMatches, winnerWins, winnerLosses, winnerRating, winnerStars, race }) => (
         <div key={venue.id} className="mb-8">

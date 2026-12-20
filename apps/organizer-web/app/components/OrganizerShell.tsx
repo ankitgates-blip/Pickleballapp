@@ -117,16 +117,17 @@ export default function OrganizerShell({
   const containerMaxWidthClass = containerWidth === 'wide' ? 'max-w-5xl' : 'max-w-3xl';
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative isolate min-h-screen flex flex-col">
+      <div className="nc-atmosphere" aria-hidden />
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur border-b border-line text-ink">
         <div className={`mx-auto px-4 h-16 flex items-center justify-between gap-3 ${containerMaxWidthClass}`}>
-          <Link href="/tournaments" className="flex items-center gap-2.5 min-w-0">
+          <Link href="/tournaments" className="group flex items-center gap-2.5 min-w-0">
             <Image
               src="/logo.png"
               alt=""
               width={36}
               height={36}
-              className="rounded-full ring-2 ring-accent object-cover shrink-0"
+              className="rounded-full ring-2 ring-accent object-cover shrink-0 transition-transform duration-500 group-hover:rotate-[360deg]"
             />
             <span className="font-heading font-extrabold text-2xl tracking-wide leading-none whitespace-nowrap">
               PICKLE<span className="text-accent">RALLY</span>
@@ -162,6 +163,11 @@ export default function OrganizerShell({
             </div>
           )}
         </div>
+        <div
+          aria-hidden
+          className="absolute inset-x-0 -bottom-px h-px"
+          style={{ background: 'linear-gradient(90deg, transparent, color-mix(in srgb, var(--nc-accent) 55%, transparent), transparent)' }}
+        />
       </header>
       {contextStrip && (
         <div className={`w-full mx-auto px-4 pt-4 ${containerMaxWidthClass}`}>
@@ -202,7 +208,7 @@ export default function OrganizerShell({
           Players
         </Link>
         <Link href="/tournaments/new" className="relative flex-1 flex flex-col items-center">
-          <span className="absolute -top-[18px] flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-accent border-4 border-background shadow-[0_0_0_1px_rgba(212,255,58,0.35)]">
+          <span className="nc-breathe absolute -top-[18px] flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-accent border-4 border-background transition-transform hover:scale-105 hover:rotate-90 duration-300">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--nc-on-accent)" strokeWidth={3} strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
